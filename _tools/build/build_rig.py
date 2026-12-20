@@ -17,6 +17,18 @@ for a in (0x23690, 0x25ee0):
     wn = sum((o.matrix_world.to_3x3() @ f.normal).y for f in bm.faces)
     if wn > 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     bm.to_mesh(o.data); bm.free(); print('eyeball', hex(a), 'flipped' if wn > 0 else 'ok')
+
+# Upper-lip rim fix: partner verts 126-138 (even) were decoded hanging below the upper inner ring and show as orange
+# wedges when the mouth opens. Snap them onto the matching upper lip arc vertices (108-114).
+RIM_SNAP = {132:111, 130:110, 134:112, 128:109, 136:113, 126:108, 138:114}
+hv = byaddr[0x19e20].data.vertices
+for a_, b_ in RIM_SNAP.items(): hv[a_].co = hv[b_].co.copy()
+import os
+DEL_VERTS = {int(x) for x in os.environ.get('DEL_VERTS','').split(',') if x}
+if DEL_VERTS:
+    _bm = bmesh.new(); _bm.from_mesh(byaddr[0x19e20].data); _bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(_bm, geom=[f for f in _bm.faces if any(v.index in DEL_VERTS for v in f.verts)], context='FACES_ONLY')
+    _bm.to_mesh(byaddr[0x19e20].data); _bm.free()
 # armature
 arm_d = bpy.data.armatures.new('Armature'); arm = bpy.data.objects.new('Armature', arm_d)
 bpy.context.scene.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm
@@ -44,6 +56,21 @@ for s, sx in (('L', 1), ('R', -1)):
 bpy.ops.object.mode_set(mode='OBJECT')
 # join parts -> one mesh, weights by part / position
 for o in objs: o.select_set(False)
+
+# Jaw split follows the game's lip topology (head-mesh vertex indices from export_parts_v4 order):
+# lower lip arc 80-84 + lower half of the inner mouth ring + tongue piece -> jaw;
+# upper lip arc 108-114 + upper half of the inner ring -> head; mouth corners 43/79 half.
+JAW_IDX = {80,81,82,83,84, 115,116,117,118,119,120,121,122,123,139,140,141,142, 193,194,195,196,197,198,199,200,201,202,203,204,215}
+HEAD_IDX = {108,109,110,111,112,113,114, 124,125,126,127,128,129,130,131,132,133,134,135,136,137,138}
+CORNER_IDX = {43, 79}
+def zcut(x):
+    x = abs(x)
+    return 1.075 - min(x, .11) * 0.07 / 0.11 * 1.0 if x < .11 else 1.068
+def jaw_weight(i, w):
+    if i in CORNER_IDX: return 0.5
+    if i in JAW_IDX: return 1.0
+    if i in HEAD_IDX: return 0.0
+    return 1.0 if (w.z < zcut(w.x) and w.y < 0.02) else 0.0
 def weights(o, a):
     me = o.data; names = {}
     def vg(n):
@@ -57,8 +84,7 @@ def weights(o, a):
             elif a == 0x25ee0: vg('eye.L').add([v.index], 1, 'REPLACE')
             else: vg('head').add([v.index], 1, 'REPLACE')
         elif a == 0x19e20:
-            wj = 1.0 if (z < 1.075 and w.y < 0.02) else 0.0
-            if 1.075 <= z < 1.10 and w.y < 0.02: wj = (1.10 - z) / 0.025
+            wj = jaw_weight(v.index, w)
             if wj > 0: vg('jaw').add([v.index], wj, 'REPLACE')
             if wj < 1: vg('head').add([v.index], 1 - wj, 'REPLACE')
         elif a in (0x23a80, 0x262d0): vg('hand.'+side).add([v.index], 1, 'REPLACE')

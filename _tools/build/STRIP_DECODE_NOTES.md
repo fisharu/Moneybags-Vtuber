@@ -35,3 +35,7 @@ Next test: compare against GS dump per-triangle (open34.gs.zst) for the eye part
 - export_parts_v4.py is the scripted v4 export (eyeball Delaunay, winding fixed). build_rig.py joins parts, hand-places VRM humanoid + jaw + eye bones, exports moneybags_v1.vrm (VRM 1.0). Game's 29-bone rig NOT used.
 - Jaw hinge (0,0,1.09): head verts z<1.075,y<0.02 rigid to jaw. Jaw drop reads as a lower-face shift with a seam, NOT an open mouth: the muzzle has no cavity. Mouth interior wedge verts (z1.04-1.09) are set back inside the head.
 - Untested: Warudo load, tracking, expressions, weights beyond jaw render, vrm validator.
+
+## Rig v2
+- build_rig.py now splits the head by lip topology (JAW_IDX/HEAD_IDX = head-part vertex indices) and snaps upper-rim verts 126-138 onto 108-114. Jaw +35deg (X) opens a mouth with dark cavity, tongue; teeth visible when faces on verts 126-138 are deleted (DEL_VERTS env hook).
+- Open: orange fur-textured wedges still fan across the top of the cavity (faces not yet identified); not matched to frames 34/69/134/288; Warudo load untested.
