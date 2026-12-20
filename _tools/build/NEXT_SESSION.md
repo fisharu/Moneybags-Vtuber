@@ -1,27 +1,31 @@
-# Next session: Moneybags rig, state after v12 (local only, no push)
+# Next session: Moneybags rig, state after v13 (local only, no push)
 Target: match the in-game look (f008/f034/f069/f134/f288) in every decision.
-Latest build: 03_model/output/moneybags_v12.vrm (sha256 57dae1e6..., git-ignored).
-Chain (all new files; earlier builds kept):
-- v7 (build_rig.py, centroid winding), backups in 03_model/output/backup_v7/
-- v8 `_tools/build/fix_winding_v8.py`: 284 faces reversed, UV vote, report winding_v8_report.json
-- v9 `_tools/build/fill_holes_v9.py`: caps 57 loops (keeps whole face band open; too broad)
-- v10 `_tools/build/fill_holes_v10.py`: caps 63 loops, +116 faces; keeps 14 face-front openings (eye rims, midline, lid corners). Side hole gone.
-- v11 `_tools/build/close_rest_mouth_v11.py`: moved 37 Basis verts up to upper rim z=1.07. Did NOT close the mouth (faces still open). Negative result, kept for record.
-- v12 `_tools/build/close_mouth_fill_v12.py`: caps 3 midline mouth loops (9 faces). Rest mouth now a closed smile, teeth hidden.
+Latest build: 03_model/output/moneybags_v13.vrm (sha256 c2549b57..., git-ignored).
+Chain (new files each step; earlier builds kept):
+- v7 build_rig.py (centroid winding); backups in 03_model/output/backup_v7/
+- v8 `_tools/build/fix_winding_v8.py`: 284 faces reversed (UV vote)
+- v9 `_tools/build/fill_holes_v9.py`: too broad a keep-open band (cheek/brow left open)
+- v10 `_tools/build/fill_holes_v10.py`: 63 loops capped, +116 faces; side hole gone
+- v11 `_tools/build/close_rest_mouth_v11.py`: 37 Basis verts raised to z=1.07. Did not close the mouth (negative result)
+- v12 `_tools/build/close_mouth_fill_v12.py`: capped 3 midline loops (9 faces)
+- v13 `_tools/build/fill_small_gaps_v13.py`: capped 3 remaining non-opening loops (brow z=1.41, cheek z=1.31, head top z=1.47) via triangle_fill, 6 faces
 
-## Warudo check, v12 (bench, front close-up (0,1.15,0.7))
-- Rest: closed smile, matches f069 mouth/eyes. Thin pink strip and dashed white line at the lip edge remain (leftover interior wedges, lip-edge strips = item 3).
-- aa=1: opens to dark cavity, stretched orange skin at lip corners. Reads as open mouth, not a clean match to f034 (not formally compared).
-- Not yet tested on v12: oh, ou, ih, ee (ee on v10 opened jaw with cavity), blink, look-at.
+## Checked on Warudo bench this session
+- Mouth shapes on v12 (close camera (0,1.15,0.7)): oh = open dark cavity; ou = narrow pursed slit; ih = slightly wider than rest; ee = jaw drop with cavity; aa = open cavity. Teeth NOT clearly visible in any.
+- Blink on v12: eyes close to slits, and black triangular holes open above them at the eyeball sockets (not closed lids). NOT fixed.
+- Look-at on v12: enabled with the bench camera at (0.8,1.15,0.8) as target: head turns toward the camera and the pupils aim at it. VERIFIED. Left off.
+- Rest mouth: v13 at rest is an OPEN GRIN with tongue and a dashed teeth/lip line. This CORRECTS earlier notes that called it a closed smile. Vision comparison vs f069: the game rest mouth is near-closed with a slight smile; f034 is open with teeth and tongue. NOT matched. The 3 capped midline loops were not enough; the remaining opening is the lip ring + interior faces.
+- Lip-edge strips: pink strip and dashed white line along the rest lip line. NOT fixed.
+- Small gaps: brow, cheek and head-top loops capped in v13. Right hand not checked.
 
 ## Open items, in order
-1. Rest lip edge: remove leftover pink/white strips at the lip line (mouth-edge stray strips, notes item 4).
-2. Mouth shapes oh/ou/ih/ee on v12; compare each to f034 / mouth reference frames.
-3. Blink: eyes read as dark slits in v9/v10; check whether lids/eyeball leave a gap.
-4. Look-at: verify with a fixed target; side view on v10 was inconclusive.
-5. Small gaps: hat top, left brow/cheek sliver, right hand.
-6. Formal game-frame comparison (f008, f034, f069, f134, f288) with annotated captions.
+1. Rest mouth: close the lip ring so the rest pose is near-closed like f069. The mouth is still open on v13. Next move: find the lip-ring loops still open at the mouth (not just midline) and cap them, or handle the interior faces that show through. Check f069 again after each step.
+2. Lip-edge strips at rest (interior/cavity faces at the lip line).
+3. Blink: black holes at eyeball sockets. Likely needs socket faces or the lid part (game part 0x258c0) to be present.
+4. Teeth: not clearly visible in any open shape. Compare with f034.
+5. Formal game-frame comparison for f008, f134, f288 (only f034 and f069 checked).
+6. Right hand: check on bench.
 7. Stretch gate needs approved reference VRM (not supplied; fails closed).
 
-Rules: no push; do not commit game data or outputs; don't edit ps2_edb.py; new outputs get new filenames; back up before edits; temp scripts under project path and deleted after.
-Warudo: lease `{"seconds":600}` only; tool_call args under "arguments". Scene "Fishbowl Tuber": Moneybags v12 enabled at origin; v11, v10, v9, v8, v7 disabled. Bench camera "Camera 1" bc77a8de-5252-4bb9-bbfa-ec65adb66c66; front (0,1.1,1.3)->(0,1.1,0), close (0,1.15,0.7)->(0,1.15,0), back (0,1.0,-1.6)->(0,1.0,0). Look-at off.
+Rules: no push; no game data or outputs committed; don't edit ps2_edb.py; new outputs get new filenames; back up before edits; temp scripts under project path and deleted after.
+Warudo: lease `{"seconds":600}` only; tool_call args under "arguments". Scene "Fishbowl Tuber": Moneybags v13 enabled at origin; v12 and earlier disabled. Bench camera "Camera 1" bc77a8de-5252-4bb9-bbfa-ec65adb66c66; front (0,1.1,1.3)->(0,1.1,0), close (0,1.15,0.7)->(0,1.15,0), back (0,1.0,-1.6)->(0,1.0,0). Look-at off on all characters (asset patch on v9 by mistake, no change).
