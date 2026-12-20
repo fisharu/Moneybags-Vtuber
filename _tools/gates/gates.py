@@ -10,6 +10,8 @@ Usage:
         [--vrm-spec 1.0|0.0]        destination format (default 1.0 for Warudo)
         [--expect-bones N]          exact humanoid bone count, set by the character (no default)
         [--stretch-ref <vrm>]       approved VRM of this character; required by stretch_probe
+        [--sclera-material NAME]    eye sclera material name, from the character rules (required by eye_ray)
+        [--iris-material NAME]      eye iris material name, from the character rules (required by eye_ray)
         [--ref <vrm>]               optional; adds the order-aware vertex_compare gate
 
 Writes into --out:
@@ -54,7 +56,7 @@ def blender(script, extra, env=None):
                 '--python', os.path.join(HERE, script), '--'] + extra, env=env)
 
 
-def run_gates(target, ref, vrm_spec, expect_bones, stretch_ref):
+def run_gates(target, ref, vrm_spec, expect_bones, stretch_ref, sclera, iris):
     gates = []
 
     checker = [sys.executable, CHECK_VRM, target, '--spec', vrm_spec]
@@ -63,7 +65,11 @@ def run_gates(target, ref, vrm_spec, expect_bones, stretch_ref):
     rc, out = run(checker)
     gates.append(('structure', rc, summary_line(out)))
 
-    rc, out = blender('eye_ray.py', [target])
+    if sclera and iris:
+        env = dict(os.environ, SCLERA_MATERIAL=sclera, IRIS_MATERIAL=iris)
+        rc, out = blender('eye_ray.py', [target], env=env)
+    else:
+        rc, out = 1, 'no sclera/iris material names given (--sclera-material, --iris-material); cannot judge'
     gates.append(('eye_ray', rc, summary_line(out)))
 
     if stretch_ref and os.path.exists(stretch_ref):
@@ -111,6 +117,8 @@ def main():
     ap.add_argument('--expect-bones', type=int, default=None)
     ap.add_argument('--stretch-ref', default=None)
     ap.add_argument('--ref', default=None)
+    ap.add_argument('--sclera-material', default=None)
+    ap.add_argument('--iris-material', default=None)
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -123,7 +131,8 @@ def main():
         print('FAIL  input: ' + reason)
         return 1
 
-    gates = run_gates(args.target, args.ref, args.vrm_spec, args.expect_bones, args.stretch_ref)
+    gates = run_gates(args.target, args.ref, args.vrm_spec, args.expect_bones, args.stretch_ref,
+                      args.sclera_material, args.iris_material)
     lines, failed = table(gates)
     for line in lines:
         print(line)

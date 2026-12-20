@@ -11,3 +11,4 @@ Applies only to the Moneybags character. Generic rules are in `_shared/rules.md`
 7. **Frame labels:** closed 070, wide open 030, rounded O 080, narrow E 110 (user-approved).
 8. **Stretch reference:** a separate reference VRM, supplied by the owner, at `characters/moneybags/reference/` (git-ignored). Not the candidate under test. Status: not yet supplied, so the stretch gate fails closed until it is.
 9. **Stage 05 tester:** the owner.
+10. **Eye material names** (for `eye_ray`): sclera `eye_sclera`, iris `eye_iris`. Read from the old project's test fixture, not yet confirmed on a Moneybags build; confirm on the first candidate.

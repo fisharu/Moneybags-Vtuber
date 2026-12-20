@@ -18,10 +18,18 @@ Usage:
 Always run it with `--python-exit-code 1`: without it a crash (even on a nonexistent input file)
 exits 0 and reads as a pass.
 """
+import os
 import sys
 
 import bpy
 from mathutils import Vector
+
+# Character-specific material names come from the caller (gates.py reads them from the character
+# rules). No names are built in here, so the tool stays generic. Unset means FAIL, never a guess.
+SCLERA_MATERIAL = os.environ.get('SCLERA_MATERIAL', '').strip()
+IRIS_MATERIAL = os.environ.get('IRIS_MATERIAL', '').strip()
+if not SCLERA_MATERIAL or not IRIS_MATERIAL:
+    raise SystemExit('[eye_ray] FAIL: set SCLERA_MATERIAL and IRIS_MATERIAL (material names from the character rules)')
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if not argv:
@@ -47,7 +55,7 @@ ob = mesh.evaluated_get(dg)
 me = ob.to_mesh()
 
 mats = [m.name if m else '' for m in mesh.data.materials]
-sclera_idx = [i for i, n in enumerate(mats) if 'sclera' in n]
+sclera_idx = [i for i, n in enumerate(mats) if SCLERA_MATERIAL in n]
 
 pts = []
 for p in me.polygons:
@@ -89,7 +97,7 @@ for side, sign in (('left', 1), ('right', -1)):
     print('RAY %s centre %s hit %s material=%s dist=%.4f' % (
         side, [round(v, 3) for v in world], obj.name, mname, dist))
     hits[side] = '%s@%.4f' % (mname, dist)
-    if not ('iris' in mname.lower() or 'sclera' in mname.lower()):
+    if not (IRIS_MATERIAL in mname or SCLERA_MATERIAL in mname):
         fails.append('%s: first hit is %s (eye is occluded)' % (side, mname))
 
 if fails:
