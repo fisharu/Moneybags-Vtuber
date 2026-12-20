@@ -50,3 +50,8 @@ Next test: compare against GS dump per-triangle (open34.gs.zst) for the eye part
 - Back-faces: both materials are already doubleSided in the VRM. tex2 (128px atlas, alpha 254 everywhere) is now forced OPAQUE, tex1 CLIP; the holes in Warudo did NOT change, so they are missing geometry (strip decode), not culling or alpha sorting.
 - Eye look: v6 loads with no "IKSolverLookAt eyes setup is invalid" line (v3 had it). VRM clips list lookUp/Down/Left/Right. Warudo LookAt toward a side camera moved the pupils; tracking via a real tracker still untested.
 - Open: head holes (above mouth, cheeks, ears), body holes, wedge faces, game-frame comparison.
+
+## Rig v7 - winding fix (supersedes the "missing geometry" conclusion in the v6 section)
+- Strip-parity winding from the PS2 decode is not reliable: 335 of 615 head faces pointed inward. Warudo's VRM shader culls back faces, so they looked like holes even though materials were doubleSided.
+- build_rig.py now flips each face outward relative to its connected island centroid (801 flips). Warudo bench: back of head and torso solid, front face reads as Moneybags.
+- Remaining: a few missing/inverted triangles (left cheek/brow, chin front, torso bottom, hands), mouth wedge strips, island-centroid heuristic is imperfect on concave parts.

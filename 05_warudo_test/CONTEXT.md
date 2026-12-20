@@ -28,3 +28,6 @@ Do NOT load: earlier stages' working files.
 
 ## Check
 The owner tests in Warudo and writes the verdict in `output/check.md`. Honest results are recorded, including failures. If any item fails, the verdict is `fail`, and the run stops here.
+
+## Test bench (bridge-driven)
+Disable other characters (warudo_asset_enabled false), put the build at (0,0,0), add a DirectionalLight (typeId 8aa033fb-9386-4d04-bec1-2ec67028f326) rotated (15,180,0), camera front (0,1.1,1.3)->(0,1.1,0), back (0,1.0,-1.6). Lease max 600 s. Copy the VRM to Warudo StreamingAssets/Characters, then asset_add with source character://data/Characters/<file>.vrm. Test blendshapes with warudo_character_blendshape; look-at via asset_patch LookAt* fields.

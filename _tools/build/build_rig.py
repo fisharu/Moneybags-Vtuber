@@ -145,6 +145,24 @@ for _m in bpy.data.materials:
             _bs.inputs['Alpha'].default_value = 1.0; _m.blend_method = 'OPAQUE'
         elif _bs:
             _m.blend_method = 'CLIP'; _m.alpha_threshold = 0.5
+
+# Orient faces outward per connected island (strip parity from the PS2 decode is not reliable for winding).
+import bmesh as _bm
+_b = _bm.new(); _b.from_mesh(mesh.data); _b.faces.ensure_lookup_table()
+_seen = set(); _flipped = 0
+for _f0 in _b.faces:
+    if _f0.index in _seen: continue
+    _isl = []; _st = [_f0]; _seen.add(_f0.index)
+    while _st:
+        _f = _st.pop(); _isl.append(_f)
+        for _e in _f.edges:
+            for _g in _e.link_faces:
+                if _g.index not in _seen: _seen.add(_g.index); _st.append(_g)
+    _vs = {v for f in _isl for v in f.verts}
+    _c = sum((v.co for v in _vs), type(_f0.calc_center_median())()) / len(_vs)
+    for _f in _isl:
+        if _f.normal.dot(_f.calc_center_median() - _c) < 0: _f.normal_flip(); _flipped += 1
+_b.to_mesh(mesh.data); _b.free(); print('FLIPPED', _flipped)
 # VRM humanoid
 ext = arm_d.vrm_addon_extension; ext.spec_version = '1.0'
 hb = ext.vrm1.humanoid.human_bones
