@@ -1,5 +1,7 @@
-# Next session: Moneybags rig, state after v9 (local only, no push)
-Latest build: 03_model/output/moneybags_v9.vrm (sha256 e3956fe0..., git-ignored). Chain:
+# Next session: Moneybags rig, state after v10 (local only, no push)
+Latest build: 03_model/output/moneybags_v10.vrm (sha256 00fb9217..., git-ignored). v10 = v8 + `_tools/build/fill_holes_v10.py` (63 loops filled, +116 faces, 14 face-front openings kept: eye rims, mouth/chin midline, lid corners). Report fill_v10_report.json.
+v10 Warudo check (front, back, side): side hole GONE; back solid; front reads as Moneybags. REST MOUTH still open (teeth/tongue at rest) = open item 2. Blink, look-at, oh/ou/ih still untested on v10.
+Older chain (v9 kept for reference):
 - v7 (build_rig.py, centroid winding) -> v8 (`_tools/build/fix_winding_v8.py`, 284 faces reversed, UV vote, report winding_v8_report.json)
 - v9 (`_tools/build/fill_holes_v9.py`, caps 57 of 77 open loops, +109 faces, keeps 20 face-front loops open, report fill_v9_report.json)
 Backups: 03_model/output/backup_v7/ (rig_v7.blend, moneybags_v7.vrm).
