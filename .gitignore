@@ -1,0 +1,23 @@
+# Game sources and extracted game data: never committed
+sources/
+**/extracted/
+
+# Run outputs: large or derived. Check files are kept.
+01_capture/output/**
+02_references/output/**
+03_model/output/**
+04_export/output/**
+05_warudo_test/output/**
+!**/output/check.md
+!**/output/manifest.md
+!**/output/timing.md
+!**/output/mouth_reference_set.md
+!**/output/uv_check.md
+!**/output/viewport_notes.md
+!**/output/gate_report.md
+!**/output/test_notes.md
+
+# Scratch and backups
+_backups/
+.scratch/
+*.blend1
