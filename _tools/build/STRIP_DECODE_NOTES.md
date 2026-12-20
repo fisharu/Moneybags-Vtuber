@@ -39,3 +39,5 @@ Next test: compare against GS dump per-triangle (open34.gs.zst) for the eye part
 ## Rig v2
 - build_rig.py now splits the head by lip topology (JAW_IDX/HEAD_IDX = head-part vertex indices) and snaps upper-rim verts 126-138 onto 108-114. Jaw +35deg (X) opens a mouth with dark cavity, tongue; teeth visible when faces on verts 126-138 are deleted (DEL_VERTS env hook).
 - Open: orange fur-textured wedges still fan across the top of the cavity (faces not yet identified); not matched to frames 34/69/134/288; Warudo load untested.
+
+- Warudo load test (v3): loads; skinned mesh "Moneybags" present; aa shape key opens the mouth in Warudo (bridge blendshape override). Log: "IKSolverLookAt eyes setup is invalid" (eye bones not accepted as LookAt). Expressions list empty via bridge (preset expressions not exposed). Body shows holes/stray wedges from strip decode; torso/legs rough.

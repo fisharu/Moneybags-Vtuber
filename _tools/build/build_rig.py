@@ -109,6 +109,20 @@ bpy.context.view_layer.objects.active = byaddr[0x19e20]
 bpy.ops.object.join()
 mesh = bpy.context.view_layer.objects.active; mesh.name = 'Moneybags'
 mesh.parent = arm; mod = mesh.modifiers.new('Armature', 'ARMATURE'); mod.object = arm
+
+# Mouth shape keys baked from jaw rotation (VRM aa/ih/ou/ee/oh); jaw bone stays for bone-driven rigs.
+import math
+bpy.context.view_layer.objects.active = mesh
+mesh.shape_key_add(name='Basis', from_mix=False)
+MOUTH = {'aa': 32, 'oh': 22, 'ou': 14, 'ih': 10, 'ee': 7}
+pb = arm.pose.bones['jaw']; pb.rotation_mode = 'XYZ'
+for _n, _deg in MOUTH.items():
+    pb.rotation_euler = (math.radians(_deg), 0, 0); bpy.context.view_layer.update()
+    _ev = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()); _m = _ev.to_mesh()
+    _k = mesh.shape_key_add(name=_n, from_mix=False)
+    for _i, _v in enumerate(_m.vertices): _k.data[_i].co = _v.co
+    _ev.to_mesh_clear()
+pb.rotation_euler = (0, 0, 0); bpy.context.view_layer.update()
 bpy.context.view_layer.objects.active = arm
 # VRM humanoid
 ext = arm_d.vrm_addon_extension; ext.spec_version = '1.0'
@@ -120,5 +134,10 @@ M = {'hips':'hips','spine':'spine','chest':'chest','neck':'neck','head':'head','
      'left_upper_leg':'upperLeg.L','left_lower_leg':'lowerLeg.L','left_foot':'foot.L',
      'right_upper_leg':'upperLeg.R','right_lower_leg':'lowerLeg.R','right_foot':'foot.R'}
 for k, v in M.items(): getattr(hb, k).node.bone_name = v
+
+ex = ext.vrm1.expressions.preset
+for _n in MOUTH:
+    _e = getattr(ex, _n); _b = _e.morph_target_binds.add()
+    _b.node.mesh_object_name = mesh.name; _b.index = _n; _b.weight = 1.0
 bpy.ops.wm.save_as_mainfile(filepath=out_blend)
 r = bpy.ops.export_scene.vrm(filepath=out_vrm); print('EXPORT', r)
