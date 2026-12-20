@@ -135,6 +135,16 @@ def _blink(name, groups):
             c = mesh.data.vertices[i].co; k.data[i].co = (c.x, c.y, cz + (c.z - cz) * 0.06)
 _blink('blink', ['eye.L', 'eye.R']); _blink('blinkLeft', ['eye.L']); _blink('blinkRight', ['eye.R'])
 bpy.context.view_layer.objects.active = arm
+
+# Alpha: head/body atlas (tex2, 128px) is alpha 254 everywhere (PS2 half-alpha) -> opaque, else BLEND sorting punches see-through holes.
+for _m in bpy.data.materials:
+    if _m.use_nodes and _m.name.startswith('tex'):
+        _bs = next((n for n in _m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if _m.name == 'tex2' and _bs:
+            for _l in list(_bs.inputs['Alpha'].links): _m.node_tree.links.remove(_l)
+            _bs.inputs['Alpha'].default_value = 1.0; _m.blend_method = 'OPAQUE'
+        elif _bs:
+            _m.blend_method = 'CLIP'; _m.alpha_threshold = 0.5
 # VRM humanoid
 ext = arm_d.vrm_addon_extension; ext.spec_version = '1.0'
 hb = ext.vrm1.humanoid.human_bones

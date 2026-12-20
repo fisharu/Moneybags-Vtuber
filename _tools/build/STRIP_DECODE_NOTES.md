@@ -45,3 +45,8 @@ Next test: compare against GS dump per-triangle (open34.gs.zst) for the eye part
 ## Rig v5
 - Removed faces on head vertex 208 (default DEL_VERTS) to kill the orange wedge fan. Added blink/blinkLeft/blinkRight shape keys (eyeball squash) bound to VRM blink expressions.
 - Warudo: blink + aa applied via bridge override; eyes squash to slits, mouth opens. Head front shows large black holes (above the mouth and inside the cavity, i.e. missing or back-facing faces) and stray wedges; eye LookAt validity still unresolved (v3 log: IKSolverLookAt eyes setup invalid).
+
+## Rig v6 (back-faces + eye look)
+- Back-faces: both materials are already doubleSided in the VRM. tex2 (128px atlas, alpha 254 everywhere) is now forced OPAQUE, tex1 CLIP; the holes in Warudo did NOT change, so they are missing geometry (strip decode), not culling or alpha sorting.
+- Eye look: v6 loads with no "IKSolverLookAt eyes setup is invalid" line (v3 had it). VRM clips list lookUp/Down/Left/Right. Warudo LookAt toward a side camera moved the pupils; tracking via a real tracker still untested.
+- Open: head holes (above mouth, cheeks, ears), body holes, wedge faces, game-frame comparison.
