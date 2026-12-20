@@ -1,6 +1,7 @@
-# Next session: Moneybags rig, state after v13 (local only, no push)
+# Next session: Moneybags rig, state after v14 (pushed to origin/main up to 5cf1d23; v14 script local)
 Target: match the in-game look (f008/f034/f069/f134/f288) in every decision.
-Latest build: 03_model/output/moneybags_v13.vrm (sha256 c2549b57..., git-ignored).
+Latest build: 03_model/output/moneybags_v14.vrm (sha256 0a163209..., git-ignored).
+- v14 `_tools/build/close_rest_lip_v14.py`: moved 44 front lower-lip Basis verts onto the upper-rim plane (y=-0.242, z=1.07). Rest mouth now near-closed with a dark red band under the lip. `aa` still opens to a cavity (checked). f069 is a full-body frame, so the face is too small for a fair close comparison: rest-mouth match NOT confirmed.
 Chain (new files each step; earlier builds kept):
 - v7 build_rig.py (centroid winding); backups in 03_model/output/backup_v7/
 - v8 `_tools/build/fix_winding_v8.py`: 284 faces reversed (UV vote)
