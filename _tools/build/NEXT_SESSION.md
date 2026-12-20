@@ -28,5 +28,18 @@ Chain (new files each step; earlier builds kept):
 6. Right hand: check on bench.
 7. Stretch gate needs approved reference VRM (not supplied; fails closed).
 
+## Game-frame reference (viewed this session)
+- f008 = REST pose: closed smile, eyes open, monocle, hands on hips. Target for v14 rest mouth. v14 rest (wide front capture) is close: closed mouth, dark lip line, open eyes.
+- f134 = speech: mouth open, teeth visible, eyes half-closed (blink state). Target for open shapes (teeth must show).
+- f288 = speech: mouth open with teeth, arms gesturing, eyes open.
+- f069 = full body; not a face-scale rest reference.
+
+## Open items (status at end of this session)
+- Lip-edge strips / dark red band at rest: NOT fixed.
+- Blink: black triangular holes at eyeball sockets; game blink (f134) shows clean lids. NOT fixed.
+- Teeth: not visible in any open shape. NOT fixed. Compare with f134/f288.
+- Right hand: NOT verified (out of frame in the wide capture). Game hands are fist-shaped with knuckle detail.
+- Stretch gate: BLOCKED on an approved reference VRM (characters/moneybags/reference/, not supplied).
+
 Rules: no push; no game data or outputs committed; don't edit ps2_edb.py; new outputs get new filenames; back up before edits; temp scripts under project path and deleted after.
 Warudo: lease `{"seconds":600}` only; tool_call args under "arguments". Scene "Fishbowl Tuber": Moneybags v13 enabled at origin; v12 and earlier disabled. Bench camera "Camera 1" bc77a8de-5252-4bb9-bbfa-ec65adb66c66; front (0,1.1,1.3)->(0,1.1,0), close (0,1.15,0.7)->(0,1.15,0), back (0,1.0,-1.6)->(0,1.0,0). Look-at off on all characters (asset patch on v9 by mistake, no change).
