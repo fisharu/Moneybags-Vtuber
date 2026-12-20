@@ -18,7 +18,7 @@ Do NOT load: earlier stages' working files.
 1. **Loads:** the VRM imports into Warudo with no errors.
 2. **Mouth:** each mouth shape moves as the set in `02_references/output/mouth_reference_set.md` shows, with no shape stuck or tearing.
 3. **Blink:** both eyes blink together, and the eyes don't drift.
-4. **Gaze:** the eyes follow the target through blendshapes, with no eye bones.
+4. **Gaze:** the eyes follow the target by whatever method the build uses (see `characters/moneybags/rules.md` rule 2), with no drift or tearing.
 5. **Body tracking:** head, arms, torso, and legs follow your movements with no visible tearing or spiking. Check the extremes, not just the neutral pose.
 6. **Notes:** every failure has a screenshot and a one-line description.
 

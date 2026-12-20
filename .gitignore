@@ -22,3 +22,6 @@ characters/*/reference/
 _backups/
 .scratch/
 *.blend1
+
+__pycache__/
+_tools/extract/Data/
