@@ -78,3 +78,10 @@ Owner overrides in force: rebuilding from the game ISO is allowed; the blendshap
 ## 8. Update (rig v1)
 - Anim stride is 32 bytes, not 20 (parser in ps2_edb.py still wrong; not edited).
 - Rig v1 (_tools/build/build_rig.py -> 03_model/output/moneybags_v1.vrm) has a hand-placed jaw bone. Jaw drop slides the chin but exposes no mouth cavity; an open mouth needs cut lip geometry or a texture-region swap. Compare against frames 34, 69, 134, 288. Mechanism in the game is still unresolved.
+
+## 9. Update (rig v3-v7)
+- Mouth: jaw bone plus baked VRM shape keys aa/oh/ou/ih/ee (jaw rotation 32/22/14/10/7 deg). Works in Warudo via blendshape override. Preset expression list is not exposed through the bridge (not tested).
+- Orange wedge fan inside the cavity = faces touching head vertex 208; removed by default (DEL_VERTS).
+- Blink: blink/blinkLeft/blinkRight eyeball-squash keys, bound to VRM blink expressions. Seen working in Warudo (v5).
+- Eye look: v6+ loads without "IKSolverLookAt eyes setup is invalid" (v3 had it); look-at toward a side camera moved the eyes. Real tracker not tested.
+- Holes were face winding, not missing geometry (v7 flips faces outward per island). Game mouth mechanism still unresolved; no frame comparison done on v7.
