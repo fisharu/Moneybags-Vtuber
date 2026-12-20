@@ -20,6 +20,18 @@ Chain (new files each step; earlier builds kept):
 - LOOK-AT: verified on v12 (head and pupils turn to target). Not re-tested on v15.
 - Not tested on v15: oh/ou/ih/ee (tested on v12, same mesh except eye caps), look-at on v15.
 
+## Owner decisions (this session)
+- TEETH: accepted as texture-baked (visible when the mouth opens). Closed. Not a geometry task.
+- STRETCH REFERENCE: found and downloaded Seed-san (VirtualCast, VRM 1.0, VRM Public License 1.0, credit "Seed-san model by VirtualCast, Inc." required). Source: https://github.com/vrm-c/vrm-specification/tree/master/samples/Seed-san. Saved to characters/moneybags/reference/Seed-san.vrm (git-ignored), sha256 624d0d55..., 51 humanoid bones. Not a same-character approved baseline; the stretch gate uses it only as a generic reference. An owner-approved Moneybags reference is still needed for a real stretch judgement.
+- Gate run on v15 (output 03_model/output/gates_v15/, git-ignored): structure PASS, spikes PASS, mouth_shells SKIP, eye_ray FAIL (no named sclera/iris material; eyes are painted in the atlas), stretch_probe FAIL (max 8.98, p99 1.28, over15 1.48%, against Seed-san). Exit 1.
+
+## Owner-reported defects (open, not yet worked)
+1. Monocle: part of the glass is missing (gold ring 0x23480 has gaps; likely the same missing-triangle class as the earlier holes).
+2. Monocle bottom sinks into the face during idle animation: the monocle is skinned to head only, so the idle head motion moves it relative to the face. Needs the monocle weighted to the head bone with a face-surface offset, or made a rigid child of the head.
+3. Texture artifacts: left ear, left inner arm, under the feet, under the right side of the vest. Right ear has no inner-ear texture (left has one). Likely atlas UV islands with wrong or missing texels.
+4. Right eyebrow is missing (left present).
+5. Arms are too skinny compared with the source material (game arm width). Needs an arm-width pass from the game frames (f069/f288).
+
 ## Open items
 1. Teeth: NOT in the mesh. The build joined all parts into one mesh (Moneybags, 919 verts / 1587 faces); there is no teeth part. The dashed white strip at the lip is texture on mouth faces, not teeth geometry. DECISION NEEDED: model teeth as geometry, or accept texture-only teeth.
 2. Lip-edge dashed strip and dark red band at rest: NOT fixed (interior/atlas strip faces).
