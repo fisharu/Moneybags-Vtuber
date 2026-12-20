@@ -1,6 +1,7 @@
 # Game sources and extracted game data: never committed
 sources/
 **/extracted/
+characters/*/reference/
 
 # Run outputs: large or derived. Check files are kept.
 01_capture/output/**

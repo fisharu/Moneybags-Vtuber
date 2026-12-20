@@ -1,0 +1,105 @@
+"""Is anything in front of the eyes in a VRM? Ray-cast test - FAIL-CLOSED.
+
+Imports the VRM into an empty scene, takes the centroid of the sclera faces, then casts a ray from
+2 units in front of it towards the eye. The hit face's material and distance say whether the eye is
+exposed (sclera/iris hit) or occluded (anything else hit first).
+
+This gate FAILS (non-zero exit) when:
+  * there is no sclera material or no sclera faces (SCLERA_VERTS == 0) - an earlier version
+    silently exited 0 here, so a renamed material read as a pass;
+  * a side has no sclera faces to aim at;
+  * the ray misses entirely; or
+  * the first face hit on either side is NOT an iris or sclera face (the eye is occluded - e.g.
+    the atlas `mat_86000002` in front of it).
+
+Usage:
+    blender -b --factory-startup --python-exit-code 1 --python eye_ray.py -- <file.vrm>
+
+Always run it with `--python-exit-code 1`: without it a crash (even on a nonexistent input file)
+exits 0 and reads as a pass.
+"""
+import sys
+
+import bpy
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+if not argv:
+    raise SystemExit('usage: eye_ray.py -- <file.vrm>')
+path = argv[0]
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=path)
+
+mesh = None
+for o in bpy.data.objects:
+    if o.type == 'MESH' and len(o.data.polygons) > 100:
+        mesh = o
+        break
+
+if mesh is None:
+    print('[eye_ray] FAIL: no mesh with >100 faces imported from %s' % path)
+    print('[eye_ray] SUMMARY verdict=FAIL reason=no_mesh')
+    raise SystemExit(1)
+
+dg = bpy.context.evaluated_depsgraph_get()
+ob = mesh.evaluated_get(dg)
+me = ob.to_mesh()
+
+mats = [m.name if m else '' for m in mesh.data.materials]
+sclera_idx = [i for i, n in enumerate(mats) if 'sclera' in n]
+
+pts = []
+for p in me.polygons:
+    if p.material_index in sclera_idx:
+        pts.extend(me.vertices[i].co.copy() for i in p.vertices)
+
+print('EYE_MATS', mats)
+print('SCLERA_VERTS', len(pts))
+if not pts:
+    print('[eye_ray] FAIL: no sclera material/faces found (SCLERA_VERTS=0) - eye gate cannot run')
+    print('[eye_ray] SUMMARY verdict=FAIL sclera_verts=0')
+    raise SystemExit(1)
+
+fails = []
+hits = {}
+# split left/right by x sign, use each side's centroid
+for side, sign in (('left', 1), ('right', -1)):
+    side_pts = [p for p in pts if (p.x * sign) > 0]
+    if not side_pts:
+        print('RAY %s -> NO SCLERA VERTS ON THIS SIDE' % side)
+        fails.append('%s: no sclera verts' % side)
+        continue
+    c = Vector((sum(p.x for p in side_pts) / len(side_pts),
+                sum(p.y for p in side_pts) / len(side_pts),
+                sum(p.z for p in side_pts) / len(side_pts)))
+    world = mesh.matrix_world @ c
+    # camera-side origin: the face is at +Y in Blender after import
+    origin = world + Vector((0.0, 2.0, 0.0))
+    direction = (world - origin).normalized()
+    hit, loc, nrm, idx, obj, mw = bpy.context.scene.ray_cast(
+        bpy.context.view_layer.depsgraph, origin, direction)
+    if not hit:
+        print('RAY %s centre %s -> NO HIT' % (side, [round(v, 3) for v in world]))
+        fails.append('%s: ray did not hit anything' % side)
+        continue
+    poly = obj.data.polygons[idx]
+    mname = obj.data.materials[poly.material_index].name if obj.data.materials else '?'
+    dist = (loc - world).length
+    print('RAY %s centre %s hit %s material=%s dist=%.4f' % (
+        side, [round(v, 3) for v in world], obj.name, mname, dist))
+    hits[side] = '%s@%.4f' % (mname, dist)
+    if not ('iris' in mname.lower() or 'sclera' in mname.lower()):
+        fails.append('%s: first hit is %s (eye is occluded)' % (side, mname))
+
+if fails:
+    print('[eye_ray] FAIL: %s' % '; '.join(fails))
+    print('[eye_ray] SUMMARY verdict=FAIL sclera_verts=%d left=%s right=%s'
+          % (len(pts), hits.get('left', 'none'), hits.get('right', 'none')))
+    raise SystemExit(1)
+
+print('[eye_ray] PASS: iris/sclera is the first hit on both sides')
+print('[eye_ray] SUMMARY verdict=PASS sclera_verts=%d left=%s right=%s'
+      % (len(pts), hits['left'], hits['right']))
+ob.to_mesh_clear()
+raise SystemExit(0)

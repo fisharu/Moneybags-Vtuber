@@ -2,10 +2,19 @@
 
 Answers get written into `_shared/` (generic) or `characters/<name>/` (character-only). Every future run reads them; no run should re-ask them.
 
-Status: not yet answered in the new workspace. The answers from earlier conversations are recorded in `characters/moneybags/rules.md`. Confirm or correct them here.
+Status: answered 2026-12-19 by the owner, except where marked "to confirm".
 
-1. Who is this workspace for, and what should a finished deliverable look like? (becomes `_shared/definition-of-done.md`)
-2. Voice and tone: not applicable to avatar production. Skip unless you add documentation work later.
-3. Hard constraints that never bend: already in `_shared/rules.md` and `characters/moneybags/rules.md`. Confirm.
-4. What does someone always check before anything ships? (the stage checks in `CONTEXT.md`). Confirm.
-5. What already exists that runs should reuse: the guides in `_shared/guides/`, the frames in `01_capture/`, the old project's tools (to be ported, see `_tools/README.md`).
+1. **Who is this workspace for, and what does a finished deliverable look like?** For now the owner runs it alone. A finished deliverable is one VRM 1.0 avatar per character, whose `04_export/output/check.md` starts with `pass` and whose `05_warudo_test/output/check.md` records a passing test by the owner in Warudo. Goes to `_shared/definition-of-done.md`.
+2. **Voice and tone:** not applicable to avatar production. Skipped.
+3. **Hard constraints that never bend:** confirmed. See `_shared/rules.md` (generic) and `characters/moneybags/rules.md` (character).
+4. **What does someone always check before anything ships?**
+   - The owner tests in Warudo (stage 05). This is the only check that is a person; the owner does it.
+   - Every gate runs and must pass. A failing gate stops the stage. Nothing is waived by default.
+   - The stretch gate uses a separate reference VRM supplied by the owner, not the candidate under test. Without it the gate fails closed.
+   - Known-bad input: each gate is run once on a known-bad file to confirm it writes `fail:` (to confirm when the first gate run happens).
+5. **What already exists that runs should reuse?** The guides in `_shared/guides/`, the frames in `01_capture/`, and the gate scripts in `_tools/gates/` (ported). The old project's baseline files are not reused.
+
+## Decisions recorded from this questionnaire
+- Stage 05 tester: the owner, for now.
+- Gate failures: no waiver. A fail stops the run. If the owner ever accepts a known failure, it is written into `check.md` with the reason; that is an owner decision, not a silent pass.
+- Stretch reference: a separate reference VRM under `characters/moneybags/reference/`, not committed. Status: not yet supplied.

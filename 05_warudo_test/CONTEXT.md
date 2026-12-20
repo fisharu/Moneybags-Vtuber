@@ -11,12 +11,20 @@ Do NOT load: earlier stages' working files.
 
 ## Process
 1. If `04_export/output/check.md` does not start with `pass`, stop and say so.
-2. Load the VRM in Warudo and test: mouth, blink, gaze, body tracking.
-3. Record each result with annotated screenshots where something is wrong.
+2. Load the VRM in Warudo and go through the checklist below, in order.
+3. For each item, record pass or fail in `output/test_notes.md`. For any failure, save an annotated screenshot and describe it in one line.
+
+## Checklist (all six must pass)
+1. **Loads:** the VRM imports into Warudo with no errors.
+2. **Mouth:** each mouth shape moves as the set in `02_references/output/mouth_reference_set.md` shows, with no shape stuck or tearing.
+3. **Blink:** both eyes blink together, and the eyes don't drift.
+4. **Gaze:** the eyes follow the target through blendshapes, with no eye bones.
+5. **Body tracking:** head, arms, torso, and legs follow your movements with no visible tearing or spiking. Check the extremes, not just the neutral pose.
+6. **Notes:** every failure has a screenshot and a one-line description.
 
 ## Outputs
-- `output/test_notes.md` (each test, its result, and the screenshot path)
-- `output/check.md` (first line `pass` or `fail: <why>`)
+- `output/test_notes.md` (each checklist item, its result, and the screenshot paths)
+- `output/check.md` (first line `pass` or `fail: <which item>`)
 
 ## Check
-A person tests in Warudo and writes the verdict in `output/check.md`. Honest results are recorded, including failures.
+The owner tests in Warudo and writes the verdict in `output/check.md`. Honest results are recorded, including failures. If any item fails, the verdict is `fail`, and the run stops here.
