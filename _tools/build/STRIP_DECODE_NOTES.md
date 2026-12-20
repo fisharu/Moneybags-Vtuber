@@ -41,3 +41,7 @@ Next test: compare against GS dump per-triangle (open34.gs.zst) for the eye part
 - Open: orange fur-textured wedges still fan across the top of the cavity (faces not yet identified); not matched to frames 34/69/134/288; Warudo load untested.
 
 - Warudo load test (v3): loads; skinned mesh "Moneybags" present; aa shape key opens the mouth in Warudo (bridge blendshape override). Log: "IKSolverLookAt eyes setup is invalid" (eye bones not accepted as LookAt). Expressions list empty via bridge (preset expressions not exposed). Body shows holes/stray wedges from strip decode; torso/legs rough.
+
+## Rig v5
+- Removed faces on head vertex 208 (default DEL_VERTS) to kill the orange wedge fan. Added blink/blinkLeft/blinkRight shape keys (eyeball squash) bound to VRM blink expressions.
+- Warudo: blink + aa applied via bridge override; eyes squash to slits, mouth opens. Head front shows large black holes (above the mouth and inside the cavity, i.e. missing or back-facing faces) and stray wedges; eye LookAt validity still unresolved (v3 log: IKSolverLookAt eyes setup invalid).

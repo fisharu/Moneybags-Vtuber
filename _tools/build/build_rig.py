@@ -24,7 +24,7 @@ RIM_SNAP = {132:111, 130:110, 134:112, 128:109, 136:113, 126:108, 138:114}
 hv = byaddr[0x19e20].data.vertices
 for a_, b_ in RIM_SNAP.items(): hv[a_].co = hv[b_].co.copy()
 import os
-DEL_VERTS = {int(x) for x in os.environ.get('DEL_VERTS','').split(',') if x}
+DEL_VERTS = {int(x) for x in os.environ.get('DEL_VERTS','208').split(',') if x}
 if DEL_VERTS:
     _bm = bmesh.new(); _bm.from_mesh(byaddr[0x19e20].data); _bm.verts.ensure_lookup_table()
     bmesh.ops.delete(_bm, geom=[f for f in _bm.faces if any(v.index in DEL_VERTS for v in f.verts)], context='FACES_ONLY')
@@ -123,6 +123,17 @@ for _n, _deg in MOUTH.items():
     for _i, _v in enumerate(_m.vertices): _k.data[_i].co = _v.co
     _ev.to_mesh_clear()
 pb.rotation_euler = (0, 0, 0); bpy.context.view_layer.update()
+
+# Blink keys: squash each eyeball (vertex group eye.L / eye.R) vertically about its centre so the fur surface closes over it.
+def _blink(name, groups):
+    k = mesh.shape_key_add(name=name, from_mix=False)
+    for _g in groups:
+        gi = mesh.vertex_groups[_g].index
+        ids = [v.index for v in mesh.data.vertices if any(x.group == gi and x.weight > .5 for x in v.groups)]
+        cz = sum(mesh.data.vertices[i].co.z for i in ids) / len(ids)
+        for i in ids:
+            c = mesh.data.vertices[i].co; k.data[i].co = (c.x, c.y, cz + (c.z - cz) * 0.06)
+_blink('blink', ['eye.L', 'eye.R']); _blink('blinkLeft', ['eye.L']); _blink('blinkRight', ['eye.R'])
 bpy.context.view_layer.objects.active = arm
 # VRM humanoid
 ext = arm_d.vrm_addon_extension; ext.spec_version = '1.0'
@@ -136,8 +147,8 @@ M = {'hips':'hips','spine':'spine','chest':'chest','neck':'neck','head':'head','
 for k, v in M.items(): getattr(hb, k).node.bone_name = v
 
 ex = ext.vrm1.expressions.preset
-for _n in MOUTH:
-    _e = getattr(ex, _n); _b = _e.morph_target_binds.add()
+for _n in list(MOUTH) + ['blink', 'blinkLeft', 'blinkRight']:
+    _e = getattr(ex, {'blinkLeft':'blink_left','blinkRight':'blink_right'}.get(_n, _n)); _b = _e.morph_target_binds.add()
     _b.node.mesh_object_name = mesh.name; _b.index = _n; _b.weight = 1.0
 bpy.ops.wm.save_as_mainfile(filepath=out_blend)
 r = bpy.ops.export_scene.vrm(filepath=out_vrm); print('EXPORT', r)
