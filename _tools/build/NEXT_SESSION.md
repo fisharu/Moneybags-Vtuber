@@ -1,9 +1,17 @@
-# Next session: Moneybags rig, state after v29
+# Next session: Moneybags rig, state after v30
 
 Target: match the in-game look (f008 rest, f034/f036/f096 blink, f069 full body, f134/f288 speech) in every decision.
 Reference stills: `01_capture/output/frames/f000..f446.png` (447 frames, 2389x1792, git-ignored). Left/right in this project = the viewer's (camera) view of the character.
 
-## Latest (v29): real mouth shapes (owner agreed the proposal)
+## Latest (v30): mouth shapes retuned against the game frames (owner live test of v29)
+Owner live test of v29: oh and ou pinch the mouth too much, ee does not open enough, aa brings the lip corners in too much.
+REFERENCE REVIEW (done before the fix, f070 / f030 / f080 / f110 at the same crop scale, `03_model/output/evidence_v30/visemes_v30_vs_game.png`):
+- The game mouth is always about as wide as the muzzle. It only opens vertically. f070 closed = wide crescent smile, corners up. f030 "wide open" = crescent opening, cheek to cheek, h/w about 0.30 (measured 445 x 135 px by colour segmentation), tongue and small lower teeth. f080 (labelled "rounded O") = a thin pink slit along the lower lip, NOT round. f110 (labelled "narrow E") = a nearly closed lip line, NOT narrow. So no round O and no narrow E exist in the game, and `characters/moneybags/rules.md` rule 7 (frame labels closed 070, wide open 030, rounded O 080, narrow E 110) does not match the frames; NOT edited, owner to decide.
+- Measured on v29: oh moved the corner vertex to x 0.114 (rest 0.185) = 38 % narrower, ou 0.086 = 54 %; aa dropped corner verts 43/79 by 28 mm (z 1.083 -> 1.055); ee opened only 11 mm. These explain all four complaints.
+v30 (`sculpt_visemes_v30.py`, from rig_v29): aa jaw drop is faded out towards the corners (full inside |x| 0.10, none from |x| 0.19, lip zone only; 13 vertices) so the corners stay at rest height (z 1.082 vs 1.083); oh f .55 sx .90 fy .03 (opening 9 % narrower); ou f .30 sx .82 fy .045 (18 % narrower); ee f .32 sx 1.06 dz .03 (opening grew 37 mm, corners up); ih f .22 sx 1.03 dz .012. Seen in Warudo (frozen tracker, front camera, each at 1.0): aa corners reach the face edges, oh = wide crescent opening with tongue and teeth like f030, ou = smaller wide opening, ee = wide smile with a clear opening. Gates v30: same as v29.
+KNOWN: aa is taller than the game: opening h/w about 0.41 vs f030's 0.30 (centre gap 0.147 m, jaw drop f=1.0), and the chin elongates a lot. One knob if the owner wants it closer: scale the aa jaw drop (e.g. x0.75). ee and ih look very similar (gap 0.068 vs 0.057 m), which fits the game only having opening levels. Still not built: ARKit-style keys (jawOpen, mouthFunnel/Pucker, smile/stretch); the reference suggests they are not needed for authenticity.
+
+## Earlier (v29): real mouth shapes (owner agreed the proposal)
 Current candidate: `03_model/output/moneybags_v29.vrm` (rig_v29.blend; v28 + `sculpt_visemes_v29.py`), in the bench slot. Only the oh / ou / ee / ih keys changed (117 / 117 / 117 / 108 vertices); aa, the blink keys and everything else are byte-for-byte the v28 values.
 - Method: each key = Basis + f x (aa jaw drop) then a lip transform about the mouth (width squeeze `sx`, forward push `fy`, corner lift `dz`), weighted to the lip structure only (verts within 7.5 cm of the lip arcs / inner rings / corners; the face outline |x| > 0.22 is pinned so the silhouette does not notch). Parameters: oh f .55 sx .50 fy .05; ou f .28 sx .30 fy .07; ee f .10 sx 1.12 dz .03 fy -.01; ih f .18 sx 1.05 dz .012. aa unchanged (wide jaw drop).
 - Seen in Warudo (frozen tracker, front camera aimed at the face, each key at 1.0): oh = round open O; ou = small puckered round mouth; ee = wide thin grin; ih = medium flatter mouth with teeth; aa unchanged. Blender renders: `03_model/output/evidence_v29/visemes_blender_v29.png`.
