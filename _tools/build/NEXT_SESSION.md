@@ -1,9 +1,21 @@
-# Next session: Moneybags rig, state after v23
+# Next session: Moneybags rig, state after v25
 
 Target: match the in-game look (f008 rest, f034/f036/f096 blink, f069 full body, f134/f288 speech) in every decision.
 Reference stills: `01_capture/output/frames/f000..f446.png` (447 frames, 2389x1792, git-ignored). Left/right in this project = the viewer's (camera) view of the character.
 
-## Current candidate
+## Current candidate (v25, supersedes the v23 text below)
+`03_model/output/moneybags_v25.vrm` (git-ignored), blend `rig_v25.blend`, built by `_tools/build/rebuild_lids_v24.py` from rig_v23 with `--rc=0.0455 --ro=0.0455 --delta=70 --glassdz=0.012 --a0=35` (v24 = same without the normal fix; its lower lid lit dark olive in Warudo because the exported normals were the open-state ones). 21 humanoid bones, 5 materials, loaded in the bench slot (asset "Character" 52f88277).
+- Eyelids: per eye an UPPER and a LOWER spherical shell (r 0.0455 about the eyeball centre, 378 verts per eye pair side, head-weighted). blink / blinkLeft / blinkRight rotate each shell 70 deg from open (hidden behind the skin rim) to closed (edges overlap 1.5 deg in the middle). Lid normals come from the closed shape. Texture: orange with a dark crease at the edge.
+- Monocle glass: its 8 vertices moved 12 mm towards the camera (all keys) so the closed lid sits behind it; the gold ring is unchanged.
+- In-Blender check (ray cast from front and +-15 deg, 5 blink values, in the report `03_model/output/lids_v25_report.json`): lids hidden when open except 11-18 corner vertices, closing is progressive (18 -> 53 -> 115 -> 173 -> 248 visible verts per eye), 0 lid vertices in front of the glass at any state.
+- Seen in Warudo (close camera, frozen tracker): open eyes clean (no line above the eyes), blink 0.5 symmetric, blink 1.0 both lids meet in a crease, monocle glass in front. NOT seen: back view of the lid bulge, side views, f034/f036 side by side with the game frames, tracked (live) blinking.
+- Gates v25 (`gates_v25/`): structure (--expect-bones 21), eye_ray, spikes PASS; stretch_probe FAIL (1.904, unchanged); mouth_shells/vertex_compare SKIP.
+
+## Owner report 2026-12-21 (v23) and what was done
+1. Eyelids: done in v24/v25 (above).
+2. Body/shoulders moving against the head: NOT a mesh problem. The MediaPipe Tracker asset had `Body Rotation Type = Inverted` (intensity 0.5), which rotates the body opposite to the head. Changed to `Normal` in the live scene (not saved to disk). In Warudo: select "MediaPipe Tracker" > Body Rotation Type (None / Normal / Inverted / Custom); intensity is "Body Rotation Intensity" (0.5). Also set: Head Movement Intensity [2,2,2] (head translation doubles), Head Rotation Intensity [1,1,1], Body Movement Intensity 0.5. The scene has TWO Face Tracking and TWO Pose Tracking blueprints (orders 2/3 and 4/5), probably from running Setup Motion Capture twice; whether both are live and both point at this character was NOT checked. The owner has not yet confirmed the shoulder behaviour after the change.
+3. Mouth shapes (reviewed in Warudo, `03_model/output/evidence_v23/mouth_shapes_warudo.png`, game reference `mouth_game_ref.png`): aa/oh/ou/ih/ee are all the same wide jaw drop at five heights (aa > oh > ou > ih > ee); none changes the mouth width, corners or roundness, so nothing like the game's rounded 'O' (f080) or narrow 'E' (f110) exists. The rest mouth shows a slight slit with the baked tongue. NOT changed yet: owner asked to review first. Proposed next step: sculpt real viseme keys (oh/ou narrower and rounder, ee wide and thin, ih medium), plus the ARKit-style keys the tracker can drive (jawOpen, mouthFunnel, mouthPucker, mouthSmile L/R, mouthStretch L/R); Warudo's face blueprint maps tracker blendshapes to the VRM clips.
+
 `03_model/output/moneybags_v23.vrm` (git-ignored). VRM 1.0, 21 humanoid bones (jaw role unmapped, see v22), 5 materials. Loaded in the bench slot as `moneybags_v23.vrm`. v20 below is the previous candidate (22 bones). Old text: `moneybags_v20.vrm` (sha256 2c3a5886...), 1305 verts, 5 materials
 (`tex2` body atlas, `tex1` monocle glass, `eye_sclera`, `eye_iris`, `eye_lid`). Blend: `rig_v20.blend`.
 Fallback in Warudo's Characters folder: `moneybags_v18.vrm` (last build with painted eyes).
