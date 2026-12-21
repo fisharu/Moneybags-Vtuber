@@ -1,9 +1,18 @@
-# Next session: Moneybags rig, state after v30
+# Next session: Moneybags rig, state after v31
 
 Target: match the in-game look (f008 rest, f034/f036/f096 blink, f069 full body, f134/f288 speech) in every decision.
 Reference stills: `01_capture/output/frames/f000..f446.png` (447 frames, 2389x1792, git-ignored). Left/right in this project = the viewer's (camera) view of the character.
 
-## Latest (v30): mouth shapes retuned against the game frames (owner live test of v29)
+## Latest (v31): aa at game size, oh/ou separated by opening level (owner follow-up on v30)
+Current candidate: `03_model/output/moneybags_v31.vrm` (rig_v31.blend; `sculpt_visemes_v31.py` run on rig_v29, NOT on v30). In the bench slot. Evidence: `03_model/output/evidence_v31/` (v31 vs game sheet, aa-scale comparison, three mouth contact sheets of the game).
+- aa size: `--aa_scale` 0.70 (v30 was the full jaw drop = 1.0). Matched BY EYE on crops normalised to the same mouth width: game f030 / f044 (frontal open) look like model aa x0.6, game f232 (widest, head turned) like x0.85, x1.0 is longer than any game frame. 0.70 sits between them. Numeric attempts failed twice (colour masks pick up the lip crease, philtrum or vest instead of the opening), so no h/w number is claimed. CORRECTION of the v30 note: "aa h/w about 0.41" compared the centre lip gap with the width, a different quantity from the game numbers.
+- SEARCH of the references for an oh/ou difference: 140 frames (every 4th, f016-f444) as mouth-crop contact sheets (`ms0-2.png`). The game mouth is ALWAYS a wide crescent at about muzzle width; only the opening level changes: closed line (f016-f024, f420-f444), thin slit with tongue edge (f092, f100, f372), medium opening with tongue (f044, f068, f084), wide open with teeth (f032, f036, f052, f232, f244; f048-f060 and f348 are wide openings seen with the head turned). No small round or pursed mouth appears anywhere, so no frame supports a different SHAPE for oh vs ou. The generic guide in `_shared/guides/01_moneybags_warudo_guide` mentions "O" and "E" sprites, but it is an unverified write-up (LLM-style) and the footage does not contain them.
+- So v31 separates them by opening level: centre lip gap (rest 0.031 m): aa 0.112 > oh 0.075 > ee 0.068 > ih 0.057 > ou 0.051. oh sx .94 fy .02 (6 % narrower); ou sx .88 fy .04 (12 % narrower, lips pushed slightly forward; that push is the one cue NOT in the game and can be zeroed with --ou_fy=0). ee and ih unchanged from v30 (owner: fine if they match the references; they do match the small-opening frames).
+- ARKit-style keys: owner agreed to leave them out (the references do not show shapes that need them).
+- Seen in Warudo (frozen tracker, front camera): aa = wide crescent with tongue and upper teeth like f030/f032; oh = medium wide opening; ou = small wide opening, lips slightly forward. Not seen: live tracked mouth with the owner's face.
+- Gates v31: same as v30. `characters/moneybags/rules.md` rule 7 labels (rounded O 080, narrow E 110) still contradict the frames; NOT edited.
+
+## Earlier (v30): mouth shapes retuned against the game frames (owner live test of v29)
 Owner live test of v29: oh and ou pinch the mouth too much, ee does not open enough, aa brings the lip corners in too much.
 REFERENCE REVIEW (done before the fix, f070 / f030 / f080 / f110 at the same crop scale, `03_model/output/evidence_v30/visemes_v30_vs_game.png`):
 - The game mouth is always about as wide as the muzzle. It only opens vertically. f070 closed = wide crescent smile, corners up. f030 "wide open" = crescent opening, cheek to cheek, h/w about 0.30 (measured 445 x 135 px by colour segmentation), tongue and small lower teeth. f080 (labelled "rounded O") = a thin pink slit along the lower lip, NOT round. f110 (labelled "narrow E") = a nearly closed lip line, NOT narrow. So no round O and no narrow E exist in the game, and `characters/moneybags/rules.md` rule 7 (frame labels closed 070, wide open 030, rounded O 080, narrow E 110) does not match the frames; NOT edited, owner to decide.
