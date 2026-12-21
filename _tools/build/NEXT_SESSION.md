@@ -1,5 +1,13 @@
 # Next session: Moneybags rig, state after v31
 
+## Status at a glance (re-checked 2026-12-21 against the git record)
+- Candidate: `03_model/output/moneybags_v31.vrm` (VRM 1.0, 21 humanoid bones, 5 materials, git-ignored). Chain: v7 .. v31, listed under "Build chain" below.
+- Gates on v31, re-run this session into `03_model/output/gates_v31_rerun/` (same numbers as the earlier `gates_v31/`): structure (--expect-bones 21) PASS, eye_ray PASS (iris first on both eyes at 0.0233), spikes PASS, mouth_shells SKIP, vertex_compare SKIP (no --ref), stretch_probe FAIL (max 1.738, p99 1.016, 0.59 % over 1.5, 6 poses). `check.md` = `fail: gate(s) failed: stretch_probe`. Command: `BLENDER=<blender.exe> python _tools/gates/gates.py 03_model/output/moneybags_v31.vrm --out <dir> --vrm-spec 1.0 --expect-bones 21 --sclera-material eye_sclera --iris-material eye_iris --stretch-ref characters/moneybags/reference/Seed-san.vrm`.
+- Stretch gate: the reference on disk is `characters/moneybags/reference/Seed-san.vrm` (generic VirtualCast model, git-ignored, credit "Seed-san model by VirtualCast, Inc."). It is NOT a Moneybags reference. Owner decision (earlier session): leave the FAIL as is; do not mark it passed. A human-approved Moneybags VRM would replace it. Stage 04 `check.md` is therefore `fail`, and stages 04/05 outputs are empty (nothing exported to `04_export/output`, no Stage 05 verdict).
+- Stage 05 checklist: NOT passed. Seen on the bench only (frozen tracker); tracked blink / gaze / mouth with the owner's face, back/side views of the lids, f288 hand height, arm fullness, shoulder fix under live tracking and the head-nod fix (below) are untested.
+- Open for the owner: (1) head-nod / body-hump tracker settings (live scene only, below), (2) `characters/moneybags/rules.md` rule 7 frame labels vs the frames (rounded O / narrow E do not exist in the game), (3) ou's forward push (`--ou_fy=0` removes it), (4) approve or supply a Moneybags stretch reference, (5) arm fullness (1.3x).
+- Superseded text kept below as history: the v20-era gate table, "Next steps" and "Open decisions" were updated this session; the older per-version sections are unchanged.
+
 Target: match the in-game look (f008 rest, f034/f036/f096 blink, f069 full body, f134/f288 speech) in every decision.
 Reference stills: `01_capture/output/frames/f000..f446.png` (447 frames, 2389x1792, git-ignored). Left/right in this project = the viewer's (camera) view of the character.
 
@@ -83,16 +91,16 @@ Fallback in Warudo's Characters folder: `moneybags_v18.vrm` (last build with pai
 5. Arms too skinny: v20 scales sleeves 1.3x. Judged by eye against f008/f069/f288; the game also flares the elbows out in its pose, so a hands-on-hips pose still looks narrower. Needs the owner's eye.
 Extra fixes this session: whole-build X mirror (v18), blink now matches the game (v19), Warudo Characters folder pruned.
 
-## Gates on v20 (`03_model/output/gates_v20/`, git-ignored; exit 1)
-| gate | result | note |
-|---|---|---|
-| structure | PASS | spec 1.0, 22 bones (v20); v23: run with `--expect-bones 21` (jaw role unmapped), 5 materials |
-| spikes | PASS | |
-| mouth_shells | SKIP | no mouth material (teeth accepted as texture-baked) |
-| eye_ray | PASS | decision (a) applied: alpha-BLEND glass `tex1@0.0257` skipped, `eye_iris@0.0233` first on both eyes |
-| stretch_probe | FAIL | max 1.904 vs Seed-san; not meaningful for Moneybags, left as is by owner decision |
-| vertex_compare | SKIP | no --ref |
-`04_export` check stays `fail` until the stretch reference exists and the monocle/eye_ray question is settled.
+## Gates (current: v31; v20 numbers kept for history)
+| gate | v31 | v20 | note |
+|---|---|---|---|
+| structure | PASS | PASS | spec 1.0; v31: `--expect-bones 21` (jaw role unmapped since v22), 5 materials; v20 had 22 bones |
+| spikes | PASS | PASS | v31: 0 clusters, 1 degenerate, 1 sliver face |
+| mouth_shells | SKIP | SKIP | no mouth material (teeth accepted as texture-baked) |
+| eye_ray | PASS | PASS | decision (a): alpha-BLEND glass `tex1` skipped; `eye_iris@0.0233` first on both eyes |
+| stretch_probe | FAIL (1.738) | FAIL (1.904) | vs Seed-san, a generic reference; not meaningful for Moneybags; left as is by owner decision. Dropped 1.904 -> 1.738 at v28 (neck-weight fix v27 is the likely cause; not isolated) |
+| vertex_compare | SKIP | SKIP | no --ref |
+`04_export` check stays `fail` until a Moneybags stretch reference is approved. The monocle/eye_ray question is settled (decision (a)).
 
 ### eye_ray gate change (this session, owner approved: direction only)
 `eye_ray.py` now takes the camera side from the file's VRM spec (env `VRM_SPEC`, set by `gates.py` from `--vrm-spec`): 0.0 -> ray from +Y, 1.0 -> ray from -Y. Unset or any other value fails closed. It previously always fired from +Y, so every VRM 1.0 file hit the back of the skull. Falsified: wrong spec (0.0 on a 1.0 file) FAIL, unset FAIL, v18 painted eyes (no sclera) FAIL, missing file exit 1, and a scratch control (v20 with the monocle glass faces deleted, not kept) PASS with iris first on both sides. The 0.x direction (+Y) is the old behaviour and was not re-tested on a 0.x file this session. The skip-alphaMode-BLEND-materials change was NOT made (owner only approved the direction).
@@ -117,19 +125,19 @@ NOT tested: MediaPipe tracked blink/gaze/mouth (jaw role is unmapped now, so che
 
 ## Open decisions for the owner
 1. RESOLVED (owner chose (a); gate edit committed): eye_ray skips alpha-BLEND materials, see `_tools/gates/eye_ray.py` docstring. Old text follows.  eye_ray vs the monocle glass. Options: (a) change the gate so alpha-BLEND materials do not count as occluders (small edit; the glass is see-through in the engine, but that is a rule change to a gate, so it needs a recorded reason); (b) leave the gate and record an exception for this character; (c) rebuild the monocle with a real clear-glass cutout so nothing sits in the ray (changes the look). Recommended: (a) with the reason written into the gate docstring and `characters/moneybags/rules.md`.
-2. Stretch gate: a human-verified Moneybags reference VRM is needed (candidate: v20 itself once the owner signs off the look). Do NOT mark it passed before that. Seed-san (git-ignored, VRM Public License 1.0, credit "Seed-san model by VirtualCast, Inc.") is a generic reference only.
+2. Stretch gate: a human-verified Moneybags reference VRM is needed (candidate: the latest build once the owner signs off the look; v20 was the earlier candidate). Do NOT mark it passed before that. Seed-san (git-ignored, VRM Public License 1.0, credit "Seed-san model by VirtualCast, Inc.") is a generic reference only.
 3. Arms: is 1.3x right? Send a marked screenshot of the bench against a game frame if not.
 
-## Next steps (suggested order)
-1. Resolve decision 1, re-run `python _tools/gates/gates.py 03_model/output/moneybags_v20.vrm --out 03_model/output/gates_v20 --vrm-spec 1.0 --expect-bones 22 --sclera-material eye_sclera --iris-material eye_iris --stretch-ref characters/moneybags/reference/Seed-san.vrm` (set `BLENDER`).
-2. Warudo bench items still untested (mouth shapes and blink on v23 are done, see Bench results): MediaPipe tracked blink and gaze (the tracker is in the Fishbowl scene, not in the bench scene); f134 half-closed eyes during speech; f288 arm gesture pose; back view for every change.
-3. Investigate: with a large look-at head turn (~40 deg) the mouth opened wide during the bench check. Likely jaw weights or the LookAt body weight; unverified.
-4. Mouth interior (teeth/tongue are baked in the texture), brown/odd patch checks at blink 0.5, and the 5 flat cap faces are polish items.
-5. When the look is signed off: promote v20 to the stretch reference, run the full gates, write `04_export/output/check.md`, then stage 05 checklist (`05_warudo_test/CONTEXT.md`).
-6. Gate/stage files to keep in sync when anything changes: `_tools/README.md`, `characters/moneybags/rules.md`, `05_warudo_test/CONTEXT.md`, this file.
+## Next steps (suggested order, updated after v31)
+1. Owner tests the head-nod / body-hump change (tracker `HeadMovementIntensity` [2,2,0.5], `BodyRotationDirection` [0,1,0.5], live only), then saves or reverts it, and removes the duplicated Face/Pose Tracking blueprint pair if confirmed.
+2. Owner decides rule 7 (frame labels vs frames) and whether ou keeps its forward push.
+3. Untested on the bench: MediaPipe tracked blink/gaze/mouth with the owner's face; lids from the back and sides; open eyes at oblique angles with the v28 18 deg lids; f288 hand height; arm fullness vs the owner's screenshots; v31 shoulders under live tracking.
+4. Polish: mouth interior (teeth/tongue baked in the texture), the 5 flat cap faces, rest mouth slit with the baked tongue.
+5. When the owner approves the look: promote that VRM to `characters/moneybags/reference/`, re-run the gates, copy the passing VRM and `check.md` into `04_export/output`, then the Stage 05 checklist (`05_warudo_test/CONTEXT.md`).
+6. Docs to keep in sync when anything changes: `_tools/README.md`, `characters/moneybags/rules.md`, `05_warudo_test/CONTEXT.md`, `_tools/build/NEXT_SESSION_PROMPT.md`, this file.
 
 ## Rules
-No push unless asked. Commit at natural checkpoints (scripts and docs only). No game data or outputs committed (`03_model/output/**` is git-ignored). Do not edit `ps2_edb.py`. Do not change the stretch reference or gates to make a build pass (the one allowed gate change is the spec-direction fix above). New outputs get new filenames. Back up before edits. Temp scripts under the project path, deleted after. Warudo: lease 600 s, re-read the scene first.
+No push unless asked (the 11 commits up to 1331ee3 were pushed on request on 2026-12-21). Commit at natural checkpoints (scripts and docs only). No game data or outputs committed (`03_model/output/**` is git-ignored). Do not edit `ps2_edb.py`. Do not change the stretch reference or gates to make a build pass (the one allowed gate change is the spec-direction fix above). New outputs get new filenames. Back up before edits. Temp scripts under the project path, deleted after. Warudo: lease 600 s, re-read the scene first.
 
 ## Game-frame reference
 - f008 rest pose: closed smile, eyes open, monocle (viewer-left), hands on hips. f034 closed eyes; f036 half closed; f096 closed. f134 speech, open mouth with baked teeth, eyes half closed. f288 speech, arms gesturing. f069 full body.

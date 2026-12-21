@@ -20,5 +20,8 @@ Do NOT load: the other stages' outputs beyond their check files.
 - `output/gate_report.md` (the runner's real output)
 - `output/check.md` (first line `pass` or `fail: <why>`, written from the gate result)
 
+## Run status (Moneybags)
+Gates have been run on every candidate from v15 into `../03_model/output/gates_vNN/` (not into `output/` here). Latest: v31, structure / eye_ray / spikes PASS, stretch_probe FAIL (generic Seed-san reference), so no `output/check.md` and no exported build exist in this stage.
+
 ## Check
 `_tools/gates.py` decides. Its exit code sets the first line of `check.md`.

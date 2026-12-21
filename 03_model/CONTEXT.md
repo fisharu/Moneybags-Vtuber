@@ -22,5 +22,8 @@ Do NOT load: `04_export/` or any prior run's blend file except the backed-up sou
 - `output/uv_check.md`
 - `output/viewport_notes.md`
 
+## Run status (Moneybags)
+The working candidate is versioned, not a single `candidate.blend`: `output/rig_vN.blend` and `output/moneybags_vN.vrm`, each built by one script in `_tools/build/` (chain in `_tools/build/NEXT_SESSION.md`). Latest: v31. Viewport and Warudo bench notes are in `NEXT_SESSION.md` and `05_warudo_test/CONTEXT.md`; `output/check.md` and `output/viewport_notes.md` were never written, so this stage has no formal sign-off.
+
 ## Check
 A person reviews the viewport notes and the candidate. Recorded in `output/check.md`.

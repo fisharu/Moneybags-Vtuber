@@ -12,7 +12,8 @@
 - Old `check_vrm0.py` wrapper: folded into `gates.py` via `--vrm-spec 0.0`.
 
 ## Build scripts (`build/`, run with `blender -b <in.blend> --python <script> -- <out.blend> <out.vrm> <report.json>`)
-- Chain v7-v20 is listed in `build/NEXT_SESSION.md`. Newest: `repair_v17.py`, `mirror_x_v18.py`, `rebuild_eyes_v19.py`, `arms_v20.py` (4th arg = sleeve scale).
+- Chain v7-v31 is listed in `build/NEXT_SESSION.md` (script per step, new file per step). Newest: `rebuild_lids_v28.py` (independent lid sets per blink key), `fix_neck_weights_v26.py` (shoulder weights, used for v27), `sculpt_visemes_v29.py` / `_v30.py` / `_v31.py` (mouth shapes; v31 runs on rig_v29, takes `--aa_scale` and `--ou_fy`), plus earlier `repair_v17.py`, `mirror_x_v18.py`, `rebuild_eyes_v19.py`, `arms_v20.py` (4th arg = sleeve scale), `unmap_jaw_v22.py`, `mouth_keys_v23.py`.
+- `build/render_views.py`, `build/render_visemes.py`, `build/pose_jaw.py`: evidence renders and jaw probes.
 - `build/make_bench_images.py <Warudo Images dir>`: writes the wall ruler and floor grid images used by the Warudo scene "Moneybags Test Bench".
 - `build/NEXT_SESSION_PROMPT.md`: copy/paste prompt to start the next session.
 

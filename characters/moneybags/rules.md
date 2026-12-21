@@ -8,8 +8,8 @@ Applies only to the Moneybags character. Generic rules are in `_shared/rules.md`
 4. **Mouth approach:** open. The game itself uses stepped texture/UV swaps plus jaw motion (see `_shared/guides/01_moneybags_warudo_guide/`), so test that route first. The earlier captured-frame decision is a candidate, not a requirement.
 5. **Gate baselines are not references.** The user has said they are not baselines. Do not use them as references.
 6. **Reference frames:** captured game frames are in `01_capture/output/`. The mouth reference set is `02_references/output/`.
-7. **Frame labels:** closed 070, wide open 030, rounded O 080, narrow E 110 (user-approved).
-8. **Stretch reference:** a separate reference VRM, supplied by the owner, at `characters/moneybags/reference/` (git-ignored). Not the candidate under test. Status: not yet supplied, so the stretch gate fails closed until it is.
+7. **Frame labels:** closed 070, wide open 030, rounded O 080, narrow E 110 (user-approved). FINDING (v30/v31 review, owner to decide, label not changed): f080 shows a thin slit along the lower lip and f110 a nearly closed line, so the frames do not show a rounded O or a narrow E. A search of 140 frames found only wide crescent mouths that differ in opening level. Rig v29-v31 mouth shapes follow the frames (oh/ou/ee/ih separated by opening level).
+8. **Stretch reference:** a separate reference VRM, supplied by the owner, at `characters/moneybags/reference/` (git-ignored). Not the candidate under test. Status: no Moneybags reference approved yet. `reference/Seed-san.vrm` (generic VirtualCast model) is present as a stand-in; the stretch gate runs against it and fails (v31: max 1.738), which the owner decided to leave as is. The gate is not passed until a human-approved Moneybags VRM replaces it.
 9. **Stage 05 tester:** the owner.
 10. **Eye material names** (for `eye_ray`): sclera `eye_sclera`, iris `eye_iris`. Confirmed on the Moneybags v20 build (materials eye_sclera, eye_iris, plus eye_lid for the sliding eyelids; made by `_tools/build/rebuild_eyes_v19.py`).
 
