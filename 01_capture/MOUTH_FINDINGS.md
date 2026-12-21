@@ -81,7 +81,7 @@ Owner overrides in force: rebuilding from the game ISO is allowed; the blendshap
 
 ## 10. Update (rig v23-v31, reference review)
 - The game mouth is always a wide crescent at about muzzle width and only changes opening level (closed line, thin slit with tongue edge, medium opening with tongue, wide open with teeth). No round or pursed mouth appears in 140 reviewed frames (every 4th, f016-f444). f080 ("rounded O") is a thin slit and f110 ("narrow E") a nearly closed line.
-- Closest frames to the "O" and "E" labels (owner asked): O-like f088, f090, f114, f116; E-like f124, f276, f080. Contact sheets: `03_model/output/evidence_v31/frames_oh_candidates.png` and `frames_ee_candidates.png`. Neighbouring frames (every 4th was searched) have not all been checked.
+- Full scan of all 447 frames (owner asked): no round/pursed mouth anywhere. Closest to "O": f131, f133 (opening narrower than the muzzle, head turned), f164, f165 (short oval), f376. Closest to "E": f124, f127, f286, f288, f380 (wide thin opening, upper teeth row). Sheets: `03_model/output/evidence_v31/frames_oh_scan_picks.png`, `frames_ee_scan_picks.png`. The earlier every-4th picks (f088-f116 / f276 / f080) are superseded.
 - Rig v29 built round/pursed oh/ou; v30 and v31 replaced that with opening-level shapes (aa scaled to 0.70 of the full jaw drop by eye). Details and numbers: `_tools/build/NEXT_SESSION.md`. Evidence images (git-ignored): `03_model/output/evidence_v30/`, `evidence_v31/`.
 
 ## 9. Update (rig v3-v7)
