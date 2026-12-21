@@ -42,5 +42,8 @@ Open it first: `warudo_scene_open` name "Moneybags Test Bench" (a recovery snaps
 - Screen PIXEL_SIZE is 1 unit = 1 cm (not 1 mm or 1 px): wall [300,220], floor [300,300]. Images are written by `_tools/build/make_bench_images.py` into Warudo_Data/StreamingAssets/Images.
 - The Warudo scene file itself lives in Warudo's Scenes folder, outside this repo.
 
-## Status after v20 (see `_tools/build/NEXT_SESSION.md` for the full list)
+## Status after v23 (see `_tools/build/NEXT_SESSION.md`; bench slot now loads `moneybags_v23.vrm`)
+v23 on the bench: eye wedges fixed, rest mouth closed (jaw role unmapped), mouth keys rebuilt and seen clean at 1.0, blink 0.5 clean, back solid. Still open: tracked blink/gaze/mouth, f134, f288, look-at turn, owner arm check. Checklist stays not passed.
+
+## Status after v20 (older)
 Seen on the bench: monocle/tassel/pouch sides match f008, both brows and ears, blink 0.5 / 1.0 match f036 / f034, look-at moves the irises, idle no longer sinks the monocle (owner confirmed). Not yet tested: mouth shapes, MediaPipe tracked blink/gaze, f134, f288 gesture, back view of the v19/v20 changes. Checklist items 2-5 above are therefore still open; this stage is not passed.

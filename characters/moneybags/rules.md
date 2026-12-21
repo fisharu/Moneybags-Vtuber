@@ -15,5 +15,5 @@ Applies only to the Moneybags character. Generic rules are in `_shared/rules.md`
 
 ## Eye gate notes (added after v20)
 - eye_ray direction follows `--vrm-spec` (0.0 faces +Y, 1.0 faces -Y). Moneybags ships VRM 1.0.
-- The viewer-left eye (the monocle eye) sits behind the alpha-BLEND `tex1` glass; the gate counts it as an occluder, so eye_ray FAILS on that eye even though the eye is visible. Open owner decision (see `_tools/build/NEXT_SESSION.md`): change the gate to skip BLEND materials with a recorded reason, record an exception, or rebuild the glass. Nothing was changed to make it pass.
+- The viewer-left eye (the monocle eye) sits behind the alpha-BLEND `tex1` glass. Owner decision (a): `eye_ray` skips alpha-BLEND materials (printing each skip) because they are see-through in the engine. OPAQUE/MASK materials still occlude. Checked: v20 PASS (glass skipped at 0.0257, iris first at 0.0233), v20 with `tex1` set OPAQUE FAIL, v18 (no sclera) FAIL.
 - Eyes: `eye_sclera`, `eye_iris`, `eye_lid` (sliding lid, driven by blink / blinkLeft / blinkRight). Gaze is by eye bones (bone gaze, no look blendshapes), `characters/moneybags/rules.md` rule 2 applies.

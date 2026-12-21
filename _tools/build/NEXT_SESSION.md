@@ -1,10 +1,10 @@
-# Next session: Moneybags rig, state after v20
+# Next session: Moneybags rig, state after v23
 
 Target: match the in-game look (f008 rest, f034/f036/f096 blink, f069 full body, f134/f288 speech) in every decision.
 Reference stills: `01_capture/output/frames/f000..f446.png` (447 frames, 2389x1792, git-ignored). Left/right in this project = the viewer's (camera) view of the character.
 
 ## Current candidate
-`03_model/output/moneybags_v20.vrm` (git-ignored, sha256 2c3a5886...). VRM 1.0, 22 humanoid bones, 1305 verts, 5 materials
+`03_model/output/moneybags_v23.vrm` (git-ignored). VRM 1.0, 21 humanoid bones (jaw role unmapped, see v22), 5 materials. Loaded in the bench slot as `moneybags_v23.vrm`. v20 below is the previous candidate (22 bones). Old text: `moneybags_v20.vrm` (sha256 2c3a5886...), 1305 verts, 5 materials
 (`tex2` body atlas, `tex1` monocle glass, `eye_sclera`, `eye_iris`, `eye_lid`). Blend: `rig_v20.blend`.
 Fallback in Warudo's Characters folder: `moneybags_v18.vrm` (last build with painted eyes).
 
@@ -13,6 +13,9 @@ Fallback in Warudo's Characters folder: `moneybags_v18.vrm` (last build with pai
 - v17 repair_v17.py: monocle glass (5 grey overlapping caps removed + 1 missing wedge), monocle rim and ear weights spine/neck -> head, 3 inside-out islands flipped (+X hand, brow, ear), 52 bad cap UVs re-derived. 919 verts unchanged.
 - v18 mirror_x_v18.py: whole build was X-mirrored against the game; mirrored basis + all keys, L/R groups and blinkLeft/blinkRight swapped.
 - v19 rebuild_eyes_v19.py: real eyeballs (R 0.037, iris cap 24 deg tilted 12 deg down), eye bones moved to the eyeball centres, one `eye_lid` dome per eye that slides down for `blink`/`blinkLeft`/`blinkRight`; old painted lens islands and 22 socket-floor faces deleted. 919 -> 1305 verts.
+- v21 fix_wedges_jaw_v21.py: fills the outer-corner wedges of both eye-socket skin holes (2 triangles per eye, no new vertices; v19 had deleted the old socket floors) and re-orients the jaw bone to point up. The bone re-orientation did NOT change Warudo's jaw (still 10.29 deg at muscle 0), kept only as harmless.
+- v22 unmap_jaw_v22.py: removes the humanoid `jaw` role (bone and weights stay). Warudo's humanoid zero holds a mapped jaw ~10 deg open (Jaw Close +1 closed it), so the default pose was agape; unmapped, the rest mouth is the closed smile of f008. Mouth shapes are shape keys, nothing needs the humanoid jaw.
+- v23 mouth_keys_v23.py: oh/ou/ih/ee rebuilt as angle fractions (22/32, 14/32, 10/32, 7/32) of the aa delta. In v7..v22 their deltas were 0.39 / 0.54 / 0.89 / 1.70 m (aa 0.33) and ih collapsed the chin on the bench. Jaw-opening only: no lip pucker for ou/oh, no spread for ee; not compared with the game mouth set beyond opening size.
 - v20 arms_v20.py: sleeves x1.3 about a fitted arm axis (ramp |x| 0.36 -> 0.48), applied to the basis and every shape key. Scale is a visual estimate (4th script argument).
 
 ## Warudo
@@ -32,10 +35,10 @@ Extra fixes this session: whole-build X mirror (v18), blink now matches the game
 ## Gates on v20 (`03_model/output/gates_v20/`, git-ignored; exit 1)
 | gate | result | note |
 |---|---|---|
-| structure | PASS | spec 1.0, 22 bones, 5 materials |
+| structure | PASS | spec 1.0, 22 bones (v20); v23: run with `--expect-bones 21` (jaw role unmapped), 5 materials |
 | spikes | PASS | |
 | mouth_shells | SKIP | no mouth material (teeth accepted as texture-baked) |
-| eye_ray | FAIL | `eye_iris@0.0233` on the character-left eye (PASS), `tex1@0.0257` on the monocle eye: the gate counts the alpha-BLEND monocle glass as an occluder |
+| eye_ray | PASS | decision (a) applied: alpha-BLEND glass `tex1@0.0257` skipped, `eye_iris@0.0233` first on both eyes |
 | stretch_probe | FAIL | max 1.904 vs Seed-san; not meaningful for Moneybags, left as is by owner decision |
 | vertex_compare | SKIP | no --ref |
 `04_export` check stays `fail` until the stretch reference exists and the monocle/eye_ray question is settled.
@@ -43,14 +46,22 @@ Extra fixes this session: whole-build X mirror (v18), blink now matches the game
 ### eye_ray gate change (this session, owner approved: direction only)
 `eye_ray.py` now takes the camera side from the file's VRM spec (env `VRM_SPEC`, set by `gates.py` from `--vrm-spec`): 0.0 -> ray from +Y, 1.0 -> ray from -Y. Unset or any other value fails closed. It previously always fired from +Y, so every VRM 1.0 file hit the back of the skull. Falsified: wrong spec (0.0 on a 1.0 file) FAIL, unset FAIL, v18 painted eyes (no sclera) FAIL, missing file exit 1, and a scratch control (v20 with the monocle glass faces deleted, not kept) PASS with iris first on both sides. The 0.x direction (+Y) is the old behaviour and was not re-tested on a 0.x file this session. The skip-alphaMode-BLEND-materials change was NOT made (owner only approved the direction).
 
+### Bench results (this session, v23, Camera 1 close + front + back)
+Tested in Warudo: eye wedges gone on both eyes; rest mouth closed smile; aa/ih/ou/ee/oh each at 1.0 open cleanly (no tearing); blink 0.5 clean next to the new cap triangles; back of the head solid; whole figure front view OK. Gates v23 (`03_model/output/gates_v23/`): structure/eye_ray/spikes PASS, mouth_shells SKIP, stretch_probe FAIL (1.904, same as v20), vertex_compare SKIP.
+NOT tested: MediaPipe tracked blink/gaze/mouth (jaw role is unmapped now, so check whether tracked mouth still drives aa/ih), f134 half-closed eyes, f288 arm gesture, the large look-at turn with an open mouth (probably the old mapped-jaw offset; re-check), arm fullness vs owner screenshots, side views of the new eye cap triangles.
+
+### Bridge lessons (this session)
+- `warudo_runtime_logs` crashed the MCP client (like Prop). A restarted client has a new owner id, so `lease_acquire` says LEASE_BUSY until the dead lease expires. Force it with the CLI: `npx.cmd --yes @studioraming/warudo-agent-bridge@latest lease release --owner <dead owner id from warudo_status>` (owner approved forcing), then `warudo_lease_acquire`.
+- Calls in one tool_call batch with no dependencies may race; do set then capture in separate calls.
+
 ## Open decisions for the owner
-1. eye_ray vs the monocle glass. Options: (a) change the gate so alpha-BLEND materials do not count as occluders (small edit; the glass is see-through in the engine, but that is a rule change to a gate, so it needs a recorded reason); (b) leave the gate and record an exception for this character; (c) rebuild the monocle with a real clear-glass cutout so nothing sits in the ray (changes the look). Recommended: (a) with the reason written into the gate docstring and `characters/moneybags/rules.md`.
+1. RESOLVED (owner chose (a); gate edit committed): eye_ray skips alpha-BLEND materials, see `_tools/gates/eye_ray.py` docstring. Old text follows.  eye_ray vs the monocle glass. Options: (a) change the gate so alpha-BLEND materials do not count as occluders (small edit; the glass is see-through in the engine, but that is a rule change to a gate, so it needs a recorded reason); (b) leave the gate and record an exception for this character; (c) rebuild the monocle with a real clear-glass cutout so nothing sits in the ray (changes the look). Recommended: (a) with the reason written into the gate docstring and `characters/moneybags/rules.md`.
 2. Stretch gate: a human-verified Moneybags reference VRM is needed (candidate: v20 itself once the owner signs off the look). Do NOT mark it passed before that. Seed-san (git-ignored, VRM Public License 1.0, credit "Seed-san model by VirtualCast, Inc.") is a generic reference only.
 3. Arms: is 1.3x right? Send a marked screenshot of the bench against a game frame if not.
 
 ## Next steps (suggested order)
 1. Resolve decision 1, re-run `python _tools/gates/gates.py 03_model/output/moneybags_v20.vrm --out 03_model/output/gates_v20 --vrm-spec 1.0 --expect-bones 22 --sclera-material eye_sclera --iris-material eye_iris --stretch-ref characters/moneybags/reference/Seed-san.vrm` (set `BLENDER`).
-2. Warudo bench items still untested: mouth shapes aa/ih/ou/ee/oh at the front and close cameras; MediaPipe tracked blink and gaze (the tracker is in the Fishbowl scene, not in the bench scene); f134 half-closed eyes during speech; f288 arm gesture pose; back view for every change.
+2. Warudo bench items still untested (mouth shapes and blink on v23 are done, see Bench results): MediaPipe tracked blink and gaze (the tracker is in the Fishbowl scene, not in the bench scene); f134 half-closed eyes during speech; f288 arm gesture pose; back view for every change.
 3. Investigate: with a large look-at head turn (~40 deg) the mouth opened wide during the bench check. Likely jaw weights or the LookAt body weight; unverified.
 4. Mouth interior (teeth/tongue are baked in the texture), brown/odd patch checks at blink 0.5, and the 5 flat cap faces are polish items.
 5. When the look is signed off: promote v20 to the stretch reference, run the full gates, write `04_export/output/check.md`, then stage 05 checklist (`05_warudo_test/CONTEXT.md`).

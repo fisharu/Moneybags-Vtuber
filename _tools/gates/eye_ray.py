@@ -9,8 +9,14 @@ This gate FAILS (non-zero exit) when:
     silently exited 0 here, so a renamed material read as a pass;
   * a side has no sclera faces to aim at;
   * the ray misses entirely; or
-  * the first face hit on either side is NOT an iris or sclera face (the eye is occluded - e.g.
+  * the first OPAQUE face hit on either side is NOT an iris or sclera face (the eye is occluded - e.g.
     the atlas `mat_86000002` in front of it).
+
+Alpha-BLEND materials are skipped (up to 4 per ray) and every skip is printed. Reason (owner decision (a),
+Moneybags v20): the monocle glass `tex1` is alpha-BLEND, see-through in the engine, and sits in front of the
+viewer-left eye by design; counting it made a visible eye FAIL. Only alphaMode BLEND is exempt - OPAQUE and MASK
+materials still occlude (falsified: the same file with tex1 set to OPAQUE fails again). A BLEND material that
+is actually opaque in its texture would be exempted too, so check the glass texture's alpha when changing it.
 
 The camera side follows the VRM spec of the file under test (VRM_SPEC, passed by gates.py from --vrm-spec):
 a 0.x file imports facing +Y in Blender, a 1.0 file imports facing -Y, so the ray starts 2 units out on
@@ -39,6 +45,15 @@ VRM_SPEC = os.environ.get('VRM_SPEC', '').strip()
 if VRM_SPEC not in ('0.0', '1.0'):
     raise SystemExit('[eye_ray] FAIL: set VRM_SPEC to 0.0 or 1.0 (the spec of the file under test); got %r' % VRM_SPEC)
 FRONT_SIGN = 1.0 if VRM_SPEC == '0.0' else -1.0   # which side of the head faces the camera after Blender import
+
+MAX_BLEND_SKIPS = 4
+
+
+def is_blend(mat):
+    """True when the imported glTF material is alpha-BLEND (Blender 4.2+ surface_render_method, older blend_method)."""
+    return (getattr(mat, 'surface_render_method', None) == 'BLENDED'
+            or getattr(mat, 'blend_method', None) == 'BLEND')
+
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if not argv:
@@ -94,13 +109,28 @@ for side, sign in (('left', 1), ('right', -1)):
     # camera-side origin: +Y for a 0.x file, -Y for a 1.0 file (see VRM_SPEC above)
     origin = world + Vector((0.0, 2.0 * FRONT_SIGN, 0.0))
     direction = (world - origin).normalized()
-    hit, loc, nrm, idx, obj, mw = bpy.context.scene.ray_cast(
-        bpy.context.view_layer.depsgraph, origin, direction)
+    # Alpha-BLEND materials (e.g. the monocle glass) are see-through in the engine: skip them and keep
+    # casting, but print every skip so the exemption is visible. Opaque/MASK materials still occlude.
+    skipped = []
+    ray_origin = origin
+    for _ in range(MAX_BLEND_SKIPS + 1):
+        hit, loc, nrm, idx, obj, mw = bpy.context.scene.ray_cast(
+            bpy.context.view_layer.depsgraph, ray_origin, direction)
+        if not hit:
+            break
+        poly = obj.data.polygons[idx]
+        mat = obj.data.materials[poly.material_index] if obj.data.materials else None
+        if mat is not None and is_blend(mat) and len(skipped) < MAX_BLEND_SKIPS:
+            skipped.append('%s@%.4f' % (mat.name, (loc - world).length))
+            ray_origin = loc + direction * 1e-4
+            continue
+        break
+    if skipped:
+        print('RAY %s skipped alpha-BLEND (see-through) hits: %s' % (side, ', '.join(skipped)))
     if not hit:
         print('RAY %s centre %s -> NO HIT' % (side, [round(v, 3) for v in world]))
         fails.append('%s: ray did not hit anything' % side)
         continue
-    poly = obj.data.polygons[idx]
     mname = obj.data.materials[poly.material_index].name if obj.data.materials else '?'
     dist = (loc - world).length
     print('RAY %s centre %s hit %s material=%s dist=%.4f' % (
