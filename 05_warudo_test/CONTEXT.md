@@ -35,9 +35,12 @@ Disable other characters (warudo_asset_enabled false), put the build at (0,0,0),
 
 ## Default test scene: "Moneybags Test Bench" (saved Warudo scene)
 Open it first: `warudo_scene_open` name "Moneybags Test Bench" (a recovery snapshot of the current scene is taken). Contents:
-- Character slot "Character 1" (29399e49...) at the origin; repoint it with `warudo_asset_source` to the build under test (currently moneybags_v18.vrm). Do not add a second character.
+- Character slot "Character 1" (29399e49...) at the origin; repoint it with `warudo_asset_source` to the build under test (currently moneybags_v20.vrm). Do not add a second character.
 - Lighting: key "Directional Light" (40,205,0) intensity 1.1 with soft shadows; "Bench Fill Light" (20,145,0) 0.45; "Bench Rim Light" (25,0,0) 0.7; neutral grey ambient (Color source 0.55,0.57,0.62).
 - Scale: "Bench Wall Ruler" screen 3.0 x 2.2 m at (0,1.1,-0.6): 10 cm grid, ruler on the left, dashed lines at 1.0 / 1.5 / 1.7 (adult reference) / 2.0 m. "Bench Floor Grid" 3 x 3 m flat at y=0.002, 10 cm grid, origin ring at the feet, FRONT label.
 - Camera 1: front (0,1.15,4.4) looking at (0,0.9,0): whole figure, wall and floor in one view. Close views: use the poses in the Test bench section above (the character is at the origin, so those coordinates still apply; keep camera z >= 0.7 so it stays in front of the wall).
 - Screen PIXEL_SIZE is 1 unit = 1 cm (not 1 mm or 1 px): wall [300,220], floor [300,300]. Images are written by `_tools/build/make_bench_images.py` into Warudo_Data/StreamingAssets/Images.
 - The Warudo scene file itself lives in Warudo's Scenes folder, outside this repo.
+
+## Status after v20 (see `_tools/build/NEXT_SESSION.md` for the full list)
+Seen on the bench: monocle/tassel/pouch sides match f008, both brows and ears, blink 0.5 / 1.0 match f036 / f034, look-at moves the irises, idle no longer sinks the monocle (owner confirmed). Not yet tested: mouth shapes, MediaPipe tracked blink/gaze, f134, f288 gesture, back view of the v19/v20 changes. Checklist items 2-5 above are therefore still open; this stage is not passed.
