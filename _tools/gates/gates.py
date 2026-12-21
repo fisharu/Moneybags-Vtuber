@@ -66,7 +66,7 @@ def run_gates(target, ref, vrm_spec, expect_bones, stretch_ref, sclera, iris):
     gates.append(('structure', rc, summary_line(out)))
 
     if sclera and iris:
-        env = dict(os.environ, SCLERA_MATERIAL=sclera, IRIS_MATERIAL=iris)
+        env = dict(os.environ, SCLERA_MATERIAL=sclera, IRIS_MATERIAL=iris, VRM_SPEC=vrm_spec)
         rc, out = blender('eye_ray.py', [target], env=env)
     else:
         rc, out = 1, 'no sclera/iris material names given (--sclera-material, --iris-material); cannot judge'

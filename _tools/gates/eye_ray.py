@@ -12,8 +12,12 @@ This gate FAILS (non-zero exit) when:
   * the first face hit on either side is NOT an iris or sclera face (the eye is occluded - e.g.
     the atlas `mat_86000002` in front of it).
 
+The camera side follows the VRM spec of the file under test (VRM_SPEC, passed by gates.py from --vrm-spec):
+a 0.x file imports facing +Y in Blender, a 1.0 file imports facing -Y, so the ray starts 2 units out on
+that side. VRM_SPEC unset or any other value is a FAIL, never a guess.
+
 Usage:
-    blender -b --factory-startup --python-exit-code 1 --python eye_ray.py -- <file.vrm>
+    VRM_SPEC=1.0 blender -b --factory-startup --python-exit-code 1 --python eye_ray.py -- <file.vrm>
 
 Always run it with `--python-exit-code 1`: without it a crash (even on a nonexistent input file)
 exits 0 and reads as a pass.
@@ -30,6 +34,11 @@ SCLERA_MATERIAL = os.environ.get('SCLERA_MATERIAL', '').strip()
 IRIS_MATERIAL = os.environ.get('IRIS_MATERIAL', '').strip()
 if not SCLERA_MATERIAL or not IRIS_MATERIAL:
     raise SystemExit('[eye_ray] FAIL: set SCLERA_MATERIAL and IRIS_MATERIAL (material names from the character rules)')
+
+VRM_SPEC = os.environ.get('VRM_SPEC', '').strip()
+if VRM_SPEC not in ('0.0', '1.0'):
+    raise SystemExit('[eye_ray] FAIL: set VRM_SPEC to 0.0 or 1.0 (the spec of the file under test); got %r' % VRM_SPEC)
+FRONT_SIGN = 1.0 if VRM_SPEC == '0.0' else -1.0   # which side of the head faces the camera after Blender import
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if not argv:
@@ -82,8 +91,8 @@ for side, sign in (('left', 1), ('right', -1)):
                 sum(p.y for p in side_pts) / len(side_pts),
                 sum(p.z for p in side_pts) / len(side_pts)))
     world = mesh.matrix_world @ c
-    # camera-side origin: the face is at +Y in Blender after import
-    origin = world + Vector((0.0, 2.0, 0.0))
+    # camera-side origin: +Y for a 0.x file, -Y for a 1.0 file (see VRM_SPEC above)
+    origin = world + Vector((0.0, 2.0 * FRONT_SIGN, 0.0))
     direction = (world - origin).normalized()
     hit, loc, nrm, idx, obj, mw = bpy.context.scene.ray_cast(
         bpy.context.view_layer.depsgraph, origin, direction)
