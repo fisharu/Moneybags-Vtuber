@@ -42,14 +42,7 @@ Open it first: `warudo_scene_open` name "Moneybags Test Bench" (a recovery snaps
 - Screen PIXEL_SIZE is 1 unit = 1 cm (not 1 mm or 1 px): wall [300,220], floor [300,300]. Images are written by `_tools/build/make_bench_images.py` into Warudo_Data/StreamingAssets/Images.
 - The Warudo scene file itself lives in Warudo's Scenes folder, outside this repo.
 
-## Status after v31 (current; details in `_tools/build/NEXT_SESSION.md`)
-Checklist NOT passed; `04_export/output/check.md` does not exist (gates on v31: stretch_probe FAIL vs the generic Seed-san reference), so by the stage rule this stage is formally blocked and the bench work is exploratory. Seen on the bench (frozen tracker): eyelids from v28 (no bulge with blink + blinkLeft + blinkRight = 1), shoulders level with the head turned (v27), mouth keys aa / oh / ou / ee / ih at 1.0 (aa = wide crescent with tongue and teeth like f030/f032, oh/ou/ee/ih = smaller openings; the game has no round O or narrow E), head nod with neck weights clean. Live scene edits NOT saved to disk and not yet confirmed by the owner: MediaPipe Tracker Body Rotation Type Normal, `HeadMovementIntensity` [2,2,0.5], `BodyRotationDirection` [0,1,0.5]. The scene has two enabled pairs of Face/Pose Tracking blueprints (orders 2/3 and 4/5). Still open: tracked blink/gaze/mouth with the owner's face, f288 hand height, arm fullness, lid back/side views.
-
-## Status after v25 (bench slot loads `moneybags_v25.vrm`; tracker in scene; see NEXT_SESSION.md)
-New eyelids (upper+lower, meet in the middle, behind the monocle glass) seen on the bench; tracker body rotation set to Normal; mouth shapes reviewed (all jaw-drop only). Still open: tracked blink/mouth with the new lids, owner confirmation of the shoulder fix, viseme shapes, f288 hands, arm fullness, back/side views of the lids.
-
-## Status after v23 (see `_tools/build/NEXT_SESSION.md`; bench slot now loads `moneybags_v23.vrm`)
-v23 on the bench: eye wedges fixed, rest mouth closed (jaw role unmapped), mouth keys rebuilt and seen clean at 1.0, blink 0.5 clean, back solid. Still open: tracked blink/gaze/mouth, f134, f288, look-at turn, owner arm check. Checklist stays not passed.
-
-## Status after v20 (older)
-Seen on the bench: monocle/tassel/pouch sides match f008, both brows and ears, blink 0.5 / 1.0 match f036 / f034, look-at moves the irises, idle no longer sinks the monocle (owner confirmed). Not yet tested: mouth shapes, MediaPipe tracked blink/gaze, f134, f288 gesture, back view of the v19/v20 changes. Checklist items 2-5 above are therefore still open; this stage is not passed.
+## Current status (v31 on the bench; handoff: `_tools/build/NEXT_SESSION.md`)
+Checklist NOT passed; `04_export/output/check.md` does not exist (stretch is owner-judged, see rules.md rule 8). Seen on the bench (frozen tracker): lids correct and matching the game (owner, after v28), shoulders fixed (owner, v27+), mouth keys aa/oh/ou/ee/ih at 1.0 (v31), head nod with clean neck weights.
+Owner-reported fixed, not yet re-checked live: head-nod / body-hump (tracker `HeadMovementIntensity` [2,2,0.5], `BodyRotationDirection` [0,1,0.5], set live in the scene, not saved to disk). The scene has two enabled pairs of Face/Pose Tracking blueprints (orders 2/3 and 4/5).
+Still to test: tracked blink / gaze / mouth with the owner's face (checklist items 2-4), eyebrow tracking (no brow keys exist yet), arm/hand tracking (f288 hands were below the game's height in a posed test; arm fullness), body tracking extremes (item 5).

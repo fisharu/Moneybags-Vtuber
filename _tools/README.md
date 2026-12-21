@@ -5,7 +5,7 @@
 - `gates/check_vrm.py`: structural VRM 0.x/1.0 check. No default bone count; pass `--expect-bones`.
 - `gates/eye_ray.py`: needs `SCLERA_MATERIAL`, `IRIS_MATERIAL` and `VRM_SPEC` (gates.py sets all three; a missing one fails closed). The ray starts on the side the spec faces: 0.0 -> +Y, 1.0 -> -Y. Alpha-BLEND materials (the monocle glass `tex1`) are skipped and each skip is printed (owner decision (a), v20 session); OPAQUE/MASK still occlude (falsified with the glass set OPAQUE: FAIL).
 - `gates/spikes.py`, `gates/mouth_shells.py`, `gates/vertex_compare.py`: Blender gates, run with `BLENDER` set.
-- `gates/stretch_probe.py`: skinning stretch gate. Needs `STRETCH_REF` (an approved VRM). With no reference it fails closed.
+- `gates/stretch_probe.py`: skinning stretch probe. Needs `STRETCH_REF` (any VRM to compare against; with none it fails closed). Stretch is human-controlled for Moneybags: the numbers are reported, the owner judges by eye (rules.md rule 8).
 
 ## Not ported
 - Old `gates.py` baseline pinning (`Data/baseline.json`, `--check-baseline`): dropped, because gate baselines are not baselines.
